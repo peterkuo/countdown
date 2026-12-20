@@ -1,0 +1,1774 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#faf8f2">
+  <meta name="description" content="Count the days to important dates on a quiet, scrollable timeline. Save events on your device and back them up offline.">
+  <meta name="apple-mobile-web-app-title" content="Countdown">
+  <title>Countdown</title>
+  <meta name="robots" content="noindex">
+  <style>
+* { box-sizing:border-box }
+:root {
+  color-scheme:light;
+  --paper:#faf8f2;
+  --ink:#28332e;
+  --quiet:#626961;
+  --rule:#dcdcd2;
+  --top-gap:40px;
+  --side:clamp(18px,5vw,40px);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+  -webkit-text-size-adjust:100%;
+}
+body,h1,h2,h3,p {margin:0}
+body {overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,select,input {font:inherit;color:inherit}
+button,a,select,summary,input[type=checkbox] {cursor:pointer;touch-action:manipulation}
+button {border:0;background:none;min-height:44px;padding:0;border-radius:8px}
+button:active {background-color:#27332e0c}
+button:disabled {opacity:.55}
+:focus-visible,.language:focus-within {outline:2px solid #647b70;outline-offset:-2px}
+a {color:inherit;text-underline-offset:.22em}
+svg {width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden],#update[hidden] {display:none!important}
+.sr {position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+main {
+  max-width:780px;margin:auto;height:100vh;height:100dvh;
+  padding:calc(env(safe-area-inset-top, 0px) + var(--top-gap)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+}
+header,.bottom {margin-inline:var(--side)}
+header {display:flex;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:12px;gap:2px}
+.heading {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;flex:1;min-width:0}
+h1 {font-size:clamp(21px,5.5vw,28px);line-height:1.22;letter-spacing:.02em;font-weight:650;overflow-wrap:anywhere}
+#version {font-size:12px;color:var(--quiet);font-weight:400}
+#home,#help,.language {display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:#424e45}
+#home {font-size:14px;gap:6px;padding-inline:7px;font-weight:550}
+#home svg {width:18px;height:18px}
+#help {min-width:44px}
+#help span {border:1.6px solid;border-radius:50%;width:19px;height:19px;display:grid;place-items:center;font:600 13px/1 system-ui}
+.language {position:relative;border-radius:8px}
+#language {position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#paper {overflow:auto;position:relative;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:thin;scrollbar-color:#d7d7cd transparent;scroll-padding-block:10px}
+#paper[data-size="s"],.sizes [value="s"] + span {--size:17;--number:21}
+#paper[data-size="m"],.sizes [value="m"] + span {--size:20;--number:25}
+#paper[data-size="l"],.sizes [value="l"] + span {--size:23;--number:29}
+#paper[data-size="xl"],.sizes [value="xl"] + span {--size:27;--number:34}
+#paper {font-size:calc(1px * var(--size))}
+#rows {
+  --scale:calc(var(--size) / 17);
+  --secondary:calc(14px * var(--scale));
+  --dot:calc(9px * var(--scale));
+  padding-inline:var(--side);display:flex;flex-direction:column;
+}
+.today {display:flex;gap:14px;align-items:center;min-height:calc(44px * var(--scale));font-weight:600;font-size:var(--secondary);letter-spacing:.035em;color:#495b50;text-align:center}
+.today time {white-space:pre-wrap;overflow-wrap:anywhere}
+.today::before,.today::after {content:"";flex:1;height:1px;background:#92a096}
+.entry {width:100%;display:grid;grid-template:var(--layout,"dot date title days" auto / var(--dot) 2.65em minmax(0,1fr) auto);
+  column-gap:clamp(7px,2.2vw,18px);row-gap:2px;min-height:calc(50px * var(--scale));align-items:center;text-align:start;padding:.47em 0}
+.dot {grid-area:dot}
+.entry time {grid-area:date}
+.name {grid-area:title}
+.days {grid-area:days}
+.dot,.mark input {border-radius:50%}
+.dot.on {width:var(--dot);height:var(--dot);background:#b53e30}
+.entry time {font-size:var(--secondary);color:var(--quiet);line-height:1.35;unicode-bidi:isolate}
+.entry time small {display:block;font-size:.79em}
+.name {font-weight:520;overflow-wrap:anywhere;text-align:match-parent;line-height:1.38}
+.days {font-size:var(--secondary);max-width:min(10em,43vw);text-align:end;line-height:1.4;overflow-wrap:anywhere}
+.days b {font-size:calc(var(--number) * 1px);line-height:1;font-weight:560;letter-spacing:-.02em}
+.past,.past .name {color:var(--quiet);font-weight:400}
+.empty {font-size:calc(15px * var(--scale));color:var(--quiet);text-align:center;margin:1.3em auto;max-width:26em;text-wrap:balance}
+.bottom {position:relative;display:flex;justify-content:center;align-items:center;flex-direction:column;border-top:1px solid var(--rule);padding:16px 0 20px}
+.solid {background:#33463d;color:#fffefa;font-weight:550;padding:0 18px}
+.solid:active {background:#24372e}
+#add {display:flex;gap:9px;align-items:center;justify-content:center;border-radius:28px;min-height:52px;min-width:min(100%,210px);padding:10px 26px;font-size:17px}
+#add svg {width:21px}
+#snack {position:absolute;bottom:calc(100% + 8px);background:var(--ink);color:white;padding:2px 9px 2px 18px;border-radius:12px;box-shadow:0 5px 14px #18201b18}
+#undo {text-decoration:underline;text-underline-offset:4px;margin-inline-start:14px;padding-inline:9px}
+#warning,#problem,#result {font-size:14px;color:#5d461e;background:#f6ecce;padding:8px 12px;border-radius:8px;margin-bottom:10px}
+dialog {width:min(92%,500px);border:1px solid #dde0d9;max-height:86vh;max-height:86dvh;background:var(--paper);color:inherit;border-radius:20px;box-shadow:0 20px 60px #17221b26;padding:0 22px 22px;overscroll-behavior:contain;overflow:auto;overflow-wrap:anywhere}
+dialog::backdrop {background:#222b2659}
+.bar {position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:13px 0;background:var(--paper);border-bottom:1px solid var(--rule);z-index:1}
+h2 {font-size:19px;line-height:1.3}
+#close {font-size:26px;min-width:44px;margin-inline-end:-10px}
+#textSize {margin:18px 0 16px;border:0;padding:0;min-width:0}
+#textSize legend {padding:0;margin-bottom:9px;font-weight:600}
+.sizes {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sizes label {position:relative;display:grid;cursor:pointer}
+.sizes input {position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sizes input + span {display:grid;grid-template-rows:34px 1fr;justify-items:center;text-align:center;
+  border:1px solid #c3c9bf;border-radius:10px;padding:6px 3px 8px;font-size:14px;line-height:1.3}
+.sizes b {font-weight:550;font-size:calc(1px * var(--size));align-self:baseline}
+.sizes input:checked + span {background:#33463d;color:white;border-color:#33463d}
+.sizes input:focus-visible + span {outline:2px solid #647b70;outline-offset:2px}
+@media(max-width:480px) {
+  html:not(:lang(zh),:lang(ja),:lang(ko)) .sizes {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#info p {margin:12px 0 19px;color:#535c56;line-height:1.65}
+#info a,#info summary,#info button:not(#close) {font-weight:600;display:flex;align-items:center;min-height:44px;gap:5px;flex-wrap:wrap}
+#info summary {display:list-item;padding-block:10px}
+#info details,footer {border-top:1px solid var(--rule);padding-block:12px}
+#info h3 {font-size:16px;margin-top:12px}
+#info footer {font-size:14px}
+#info button:not(#close),#offline,#pastVersions a {border-radius:10px;border:1px solid #c3c9bf;padding:9px 13px;justify-content:center;text-decoration:none}
+.backup {display:flex;gap:9px;flex-wrap:wrap}
+.backup button {flex:1 1 42%}
+#offline small {font-weight:400}
+#updateStatus:not(:empty) {display:block;margin-bottom:14px}
+#pastVersions {list-style:none;padding:0}
+#pastVersions li {display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-block:14px}
+#pastVersions li div {flex:1;min-width:92px}
+#pastVersions time {display:block;font-size:14px}
+pre {white-space:pre-wrap}
+#editor {max-height:calc(var(--vh,100dvh) - 16px);margin:auto;top:var(--top,0px);bottom:calc(100dvh - var(--vh,100dvh) - var(--top,0px));scroll-padding-top:80px}
+#editor .bar button {min-width:56px;max-width:34%;overflow-wrap:anywhere}
+#editor h2 {text-align:center;font-size:17px}
+#save {border-radius:26px}
+#cancel {text-align:start}
+.mark {display:flex;align-items:center;min-height:56px;gap:12px;cursor:pointer;margin-top:6px}
+.mark input {appearance:none;border:1.5px solid #858981;width:20px;height:20px;margin:0}
+.mark input:checked {border:0;background:#b53e30;box-shadow:inset 0 0 0 3px var(--paper);outline:1px solid #b53e30;outline-offset:-1px}
+.field {display:block;margin:6px 0 18px;font-size:14px;color:var(--quiet)}
+.field input {display:block;appearance:none;width:100%;min-width:0;min-height:48px;border:1px solid #c5c8be;border-radius:9px;background:#fffef9;color:var(--ink);margin-top:6px;padding:9px 12px;font-size:17px}
+.field input::-webkit-date-and-time-value {text-align:start}
+#remove {color:#655039;margin-top:5px;width:100%;border-top:1px solid var(--rule);border-radius:0;padding-top:12px}
+@media(hover:hover) {
+  .entry:hover,#home:hover,.language:hover,#help:hover {background:#3646380a}
+  .solid:hover {background:#24372e}
+}
+@media(max-width:600px) {
+  #editor {width:100%;border-radius:22px 22px 0 0;margin: auto auto 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+}
+/* Leave room for a long name next to a four-digit count on narrow phones. */
+@media(max-width:432px) {
+  #rows {--stacked:"dot title days" auto ". date days" auto / var(--dot) minmax(0,1fr) auto}
+  [data-size="xl"] #rows {--layout:var(--stacked)}
+  [data-size="xl"] .entry time small {display:inline;margin-inline-end:.4em}
+}
+@media(max-width:370px) {
+  [data-size="l"] #rows {--layout:var(--stacked)}
+  [data-size="l"] .entry time small {display:inline;margin-inline-end:.4em}
+  html:not(:lang(zh)) #calendar {display:none}
+  .entry {column-gap:6px}
+}
+@media(max-height:530px) {
+  :root {--top-gap:28px}
+  header {padding-bottom:3px}
+  .bottom {padding:5px 0}
+  #add {min-height:44px;padding-block:5px}
+  #editor .bar {position:static;padding-block:4px}
+  #editor {scroll-padding-top:0}
+}
+@media(min-width:700px) and (min-height:650px) {
+  .bottom {padding:22px 0 28px}
+}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="heading"><h1 data-text="title">Countdown</h1><small id="version" dir="ltr"></small></div>
+      <button id="home" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18M8 15h3"/></svg>
+        <span id="calendar"></span>
+      </button>
+      <label class="language">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 9h18M3 15h18"/></svg>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="help" aria-label="Help" aria-haspopup="dialog"><span>?</span></button>
+    </header>
+    <section id="paper" tabindex="0" aria-label="Countdown">
+      <div id="rows"></div>
+    </section>
+    <div class="bottom">
+      <p id="warning" role="alert" hidden></p>
+      <div id="snack" role="status" hidden><span data-text="deleted">Deleted</span>
+        <button id="undo" data-text="undo">Undo</button></div>
+      <button id="add" class="solid" aria-haspopup="dialog" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>
+        <span data-text="add">Add event</span>
+      </button>
+    </div>
+  </main>
+  <dialog id="info" aria-labelledby="guide">
+    <form method="dialog" class="bar">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <fieldset id="textSize">
+      <legend data-text="textSize">Text size</legend>
+      <div class="sizes">
+        <label><input type="radio" name="size" value="s"><span><b aria-hidden="true">A</b><span data-text="small">Small</span></span></label>
+        <label><input type="radio" name="size" value="m"><span><b aria-hidden="true">A</b><span data-text="medium">Medium</span></span></label>
+        <label><input type="radio" name="size" value="l" checked><span><b aria-hidden="true">A</b><span data-text="large">Large</span></span></label>
+        <label><input type="radio" name="size" value="xl"><span><b aria-hidden="true">A</b><span data-text="extraLarge">Extra large</span></span></label>
+      </div>
+    </fieldset>
+    <p data-text="intro"></p>
+    <div class="backup">
+      <button id="export" data-text="backup">Export backup</button>
+      <button id="import" data-text="restore">Import backup</button>
+      <input type="file" accept=".json,application/json" id="file" hidden>
+    </div>
+    <p data-text="local"></p>
+    <p id="result" role="status" hidden></p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <form id="entry" novalidate>
+      <div class="bar">
+        <button id="cancel" type="button" data-text="cancel">Cancel</button>
+        <h2 id="editTitle"></h2>
+        <button class="solid" id="save" type="submit" data-text="save">Save</button>
+      </div>
+      <label class="mark"><input type="checkbox" id="important"><span data-text="important">Important</span></label>
+      <label class="field"><span data-text="event">Name</span>
+        <input type="text" id="event" dir="auto" autocomplete="off" maxlength="160" required autofocus>
+      </label>
+      <label class="field"><span data-text="date">Date</span>
+        <input type="date" id="date" min="0001-01-01" max="9999-12-31" required>
+      </label>
+      <p role="alert" id="problem" hidden></p>
+      <button type="button" data-text="remove" id="remove">Delete</button>
+    </form>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "title": "Countdown",
+    "today": "Today",
+    "add": "Add event",
+    "edit": "Edit event",
+    "important": "Important",
+    "event": "Name",
+    "date": "Date",
+    "cancel": "Cancel",
+    "save": "Save",
+    "remove": "Delete",
+    "undo": "Undo",
+    "deleted": "Event deleted",
+    "empty": "Add your first date below.",
+    "intro": "Scroll up for the past and down for the future. Tap the date at the top to return to today. Tap an event to edit or delete it.",
+    "backup": "Export backup",
+    "restore": "Import backup",
+    "local": "Events stay in this browser. Clearing site data can erase them. Save a JSON backup separately from the offline HTML. Import skips duplicates and keeps local changes.",
+    "restored": "Added {n} · Skipped {s}",
+    "badFile": "Invalid backup. Nothing imported.",
+    "temporary": "Temporary session only. Export before closing.",
+    "storage": "Storage error. Check your data and try again.",
+    "conflict": "Changed elsewhere. Reopen the event.",
+    "invalid": "Enter a name and a valid date.",
+    "textSize": "Text size",
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large",
+    "extraLarge": "Extra large"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "title": "倒數日",
+    "today": "今天",
+    "add": "新增事件",
+    "edit": "編輯事件",
+    "important": "重要",
+    "event": "名稱",
+    "date": "日期",
+    "cancel": "取消",
+    "save": "儲存",
+    "remove": "刪除",
+    "undo": "復原",
+    "deleted": "已刪除事件",
+    "empty": "按下方「新增事件」，記下第一個日子。",
+    "intro": "上方是過去，下方是未來。點頂端日期回到今天。點事件就能編輯、改期或刪除。",
+    "backup": "匯出備份",
+    "restore": "匯入備份",
+    "local": "事件只存在這個瀏覽器，清除網站資料可能會遺失。請另存 JSON 備份，離線 HTML 不含事件。匯入會略過重複項目，保留本機修改。",
+    "restored": "新增 {n} 筆，略過 {s} 筆",
+    "badFile": "備份檔格式不符，未匯入任何事件。",
+    "temporary": "目前只能暫存，關閉前請先匯出備份。",
+    "storage": "無法讀寫資料，請檢查儲存空間後重試。",
+    "conflict": "事件已在別處修改，請重新開啟。",
+    "invalid": "請輸入名稱和有效日期。",
+    "textSize": "文字大小",
+    "small": "小",
+    "medium": "中",
+    "large": "大",
+    "extraLarge": "特大"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "title": "倒数日",
+    "today": "今天",
+    "add": "添加事件",
+    "edit": "编辑事件",
+    "important": "重要",
+    "event": "名称",
+    "date": "日期",
+    "cancel": "取消",
+    "save": "保存",
+    "remove": "删除",
+    "undo": "撤销",
+    "deleted": "事件已删除",
+    "empty": "点下方「添加事件」，记下第一个日子。",
+    "intro": "上方是过去，下方是未来。点顶部日期回到今天。点事件可编辑、改期或删除。",
+    "backup": "导出备份",
+    "restore": "导入备份",
+    "local": "事件仅保存在此浏览器，清除网站数据可能导致丢失。请另存 JSON 备份，离线 HTML 不含事件。导入会跳过重复项，保留本地修改。",
+    "restored": "新增 {n} 项，跳过 {s} 项",
+    "badFile": "备份格式无效，未导入。",
+    "temporary": "当前仅临时保存，关闭前请导出备份。",
+    "storage": "无法读写数据，请检查存储空间后重试。",
+    "conflict": "事件已在别处修改，请重新打开。",
+    "invalid": "请输入名称和有效日期。",
+    "textSize": "文字大小",
+    "small": "小",
+    "medium": "中",
+    "large": "大",
+    "extraLarge": "特大"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "title": "カウントダウン",
+    "today": "今日",
+    "add": "予定を追加",
+    "edit": "予定を編集",
+    "important": "重要",
+    "event": "名前",
+    "date": "日付",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "remove": "削除",
+    "undo": "元に戻す",
+    "deleted": "削除しました",
+    "empty": "下から最初の予定を追加しましょう。",
+    "intro": "上は過去、下は未来。上部の日付をタップすると今日に戻ります。予定をタップして編集や削除ができます。",
+    "backup": "バックアップを書き出す",
+    "restore": "バックアップを読み込む",
+    "local": "予定はこのブラウザのみに保存され、サイトデータを消すと失われます。オフライン HTML とは別に JSON を保存してください。重複を除き、端末の変更を優先します。",
+    "restored": "追加 {n} 件、スキップ {s} 件",
+    "badFile": "無効なファイルです。読み込まれませんでした。",
+    "temporary": "一時保存のみです。閉じる前に書き出してください。",
+    "storage": "保存領域を確認して再試行してください。",
+    "conflict": "別の場所で変更されました。開き直してください。",
+    "invalid": "名前と有効な日付を入力してください。",
+    "textSize": "文字サイズ",
+    "small": "小",
+    "medium": "中",
+    "large": "大",
+    "extraLarge": "特大"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "title": "디데이",
+    "today": "오늘",
+    "add": "일정 추가",
+    "edit": "일정 수정",
+    "important": "중요",
+    "event": "이름",
+    "date": "날짜",
+    "cancel": "취소",
+    "save": "저장",
+    "remove": "삭제",
+    "undo": "실행 취소",
+    "deleted": "삭제됨",
+    "empty": "아래에서 첫 일정을 추가하세요.",
+    "intro": "위는 과거, 아래는 미래입니다. 상단 날짜를 눌러 오늘로 돌아가세요. 일정을 눌러 수정하거나 삭제하세요.",
+    "backup": "백업 내보내기",
+    "restore": "백업 가져오기",
+    "local": "이 브라우저에만 저장되며 사이트 데이터를 지우면 사라질 수 있습니다. 오프라인 HTML과 별도로 JSON을 저장하세요. 중복 항목은 건너뛰고 기기에서 변경한 내용은 유지합니다.",
+    "restored": "추가 {n}개 · 건너뜀 {s}개",
+    "badFile": "잘못된 백업입니다. 가져오지 않았습니다.",
+    "temporary": "임시 저장만 가능합니다. 닫기 전에 내보내세요.",
+    "storage": "저장 공간을 확인하고 다시 시도하세요.",
+    "conflict": "다른 곳에서 수정되었습니다. 다시 여세요.",
+    "invalid": "이름과 유효한 날짜를 입력하세요.",
+    "textSize": "글자 크기",
+    "small": "작게",
+    "medium": "보통",
+    "large": "크게",
+    "extraLarge": "아주 크게"
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "title": "Cuenta atrás",
+    "today": "Hoy",
+    "add": "Añadir evento",
+    "edit": "Editar evento",
+    "important": "Importante",
+    "event": "Nombre",
+    "date": "Fecha",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "remove": "Eliminar",
+    "undo": "Deshacer",
+    "deleted": "Evento eliminado",
+    "empty": "Añade tu primera fecha abajo.",
+    "intro": "Arriba está el pasado y abajo el futuro. Toca la fecha superior para volver a hoy o un evento para editarlo o eliminarlo.",
+    "backup": "Exportar copia",
+    "restore": "Importar copia",
+    "local": "Los eventos solo se guardan en este navegador. Borrar sus datos puede eliminarlos. Guarda el JSON aparte del HTML sin conexión. Al importar se omiten duplicados y se conservan los cambios locales.",
+    "restored": "Añadidos {n} · Omitidos {s}",
+    "badFile": "Copia no válida. No se importó nada.",
+    "temporary": "Solo temporal. Exporta antes de cerrar.",
+    "storage": "Error de almacenamiento. Comprueba el espacio y reintenta.",
+    "conflict": "Modificado en otra pestaña. Vuelve a abrirlo.",
+    "invalid": "Indica un nombre y una fecha válida.",
+    "textSize": "Tamaño del texto",
+    "small": "Pequeño",
+    "medium": "Mediano",
+    "large": "Grande",
+    "extraLarge": "Muy grande"
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "title": "Contagem regressiva",
+    "today": "Hoje",
+    "add": "Adicionar evento",
+    "edit": "Editar evento",
+    "important": "Importante",
+    "event": "Nome",
+    "date": "Data",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "remove": "Excluir",
+    "undo": "Desfazer",
+    "deleted": "Evento excluído",
+    "empty": "Adicione sua primeira data abaixo.",
+    "intro": "Acima fica o passado e abaixo o futuro. Toque na data no topo para voltar a hoje ou num evento para editar ou excluir.",
+    "backup": "Exportar backup",
+    "restore": "Importar backup",
+    "local": "Eventos ficam só neste navegador. Limpar os dados do site pode apagá-los. Salve o JSON separado do HTML offline. A importação ignora duplicatas e mantém as alterações locais.",
+    "restored": "Adicionados {n} · Ignorados {s}",
+    "badFile": "Backup inválido. Nada importado.",
+    "temporary": "Sessão temporária. Exporte antes de fechar.",
+    "storage": "Erro ao acessar os dados. Verifique o espaço e tente de novo.",
+    "conflict": "Alterado em outro lugar. Abra novamente.",
+    "invalid": "Informe um nome e uma data válida.",
+    "textSize": "Tamanho do texto",
+    "small": "Pequeno",
+    "medium": "Médio",
+    "large": "Grande",
+    "extraLarge": "Muito grande"
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "title": "Compte à rebours",
+    "today": "Aujourd’hui",
+    "add": "Ajouter un événement",
+    "edit": "Modifier",
+    "important": "Important",
+    "event": "Nom",
+    "date": "Date",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "remove": "Supprimer",
+    "undo": "Annuler",
+    "deleted": "Événement supprimé",
+    "empty": "Ajoutez votre première date ci-dessous.",
+    "intro": "Le passé est en haut, le futur en bas. Touchez la date en haut pour revenir à aujourd’hui ou un événement pour le modifier ou le supprimer.",
+    "backup": "Exporter une copie",
+    "restore": "Importer une copie",
+    "local": "Les événements restent dans ce navigateur. Effacer ses données peut les supprimer. Sauvegardez le JSON séparément du HTML hors ligne. L’import ignore les doublons et conserve les modifications locales.",
+    "restored": "Ajouts {n} · Ignorés {s}",
+    "badFile": "Copie invalide. Aucun import.",
+    "temporary": "Session temporaire. Exportez avant de fermer.",
+    "storage": "Erreur de stockage. Vérifiez l’espace et réessayez.",
+    "conflict": "Modifié ailleurs. Rouvrez l’événement.",
+    "invalid": "Saisissez un nom et une date valide.",
+    "textSize": "Taille du texte",
+    "small": "Petit",
+    "medium": "Moyen",
+    "large": "Grand",
+    "extraLarge": "Très grand"
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "title": "Tage zählen",
+    "today": "Heute",
+    "add": "Termin hinzufügen",
+    "edit": "Termin ändern",
+    "important": "Wichtig",
+    "event": "Name",
+    "date": "Datum",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "remove": "Löschen",
+    "undo": "Rückgängig",
+    "deleted": "Termin gelöscht",
+    "empty": "Füge unten deinen ersten Termin hinzu.",
+    "intro": "Oben liegt die Vergangenheit, unten die Zukunft. Tippe oben aufs Datum, um zu heute zurückzukehren. Tippe auf einen Termin, um ihn zu ändern oder zu löschen.",
+    "backup": "Sicherung exportieren",
+    "restore": "Sicherung importieren",
+    "local": "Termine bleiben in diesem Browser. Beim Löschen der Websitedaten gehen sie verloren. JSON getrennt vom Offline-HTML sichern. Beim Import bleiben lokale Änderungen erhalten und Duplikate werden übersprungen.",
+    "restored": "Hinzugefügt {n} · Übersprungen {s}",
+    "badFile": "Ungültige Sicherung. Nichts importiert.",
+    "temporary": "Nur vorübergehend gespeichert. Vor dem Schließen exportieren.",
+    "storage": "Speicherfehler. Speicher prüfen und erneut versuchen.",
+    "conflict": "Anderswo geändert. Termin erneut öffnen.",
+    "invalid": "Namen und gültiges Datum eingeben.",
+    "textSize": "Textgröße",
+    "small": "Klein",
+    "medium": "Mittel",
+    "large": "Groß",
+    "extraLarge": "Sehr groß"
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "title": "Conto alla rovescia",
+    "today": "Oggi",
+    "add": "Aggiungi evento",
+    "edit": "Modifica evento",
+    "important": "Importante",
+    "event": "Nome",
+    "date": "Data",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "remove": "Elimina",
+    "undo": "Annulla",
+    "deleted": "Evento eliminato",
+    "empty": "Aggiungi la prima data qui sotto.",
+    "intro": "Il passato è in alto e il futuro in basso. Tocca la data in alto per tornare a oggi o un evento per modificarlo o eliminarlo.",
+    "backup": "Esporta backup",
+    "restore": "Importa backup",
+    "local": "Gli eventi restano solo nel browser. Cancellare i dati del sito può eliminarli. Salva il JSON separatamente dal file HTML offline. L’importazione ignora i duplicati e conserva le modifiche locali.",
+    "restored": "Aggiunti {n} · Ignorati {s}",
+    "badFile": "Backup non valido. Nessuna importazione.",
+    "temporary": "Sessione temporanea. Esporta prima di chiudere.",
+    "storage": "Errore di archiviazione. Controlla lo spazio e riprova.",
+    "conflict": "Modificato altrove. Riapri l’evento.",
+    "invalid": "Inserisci un nome e una data valida.",
+    "textSize": "Dimensione del testo",
+    "small": "Piccolo",
+    "medium": "Medio",
+    "large": "Grande",
+    "extraLarge": "Molto grande"
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "title": "Отсчёт дней",
+    "today": "Сегодня",
+    "add": "Добавить событие",
+    "edit": "Изменить",
+    "important": "Важное",
+    "event": "Название",
+    "date": "Дата",
+    "cancel": "Отмена",
+    "save": "Сохранить",
+    "remove": "Удалить",
+    "undo": "Вернуть",
+    "deleted": "Событие удалено",
+    "empty": "Добавьте первую дату внизу.",
+    "intro": "Вверху прошлое, внизу будущее. Нажмите дату вверху, чтобы вернуться к сегодня, или событие, чтобы изменить или удалить его.",
+    "backup": "Экспорт копии",
+    "restore": "Импорт копии",
+    "local": "События хранятся в браузере. Очистка данных сайта может удалить их. Сохраняйте JSON отдельно от автономного HTML. При импорте дубликаты пропускаются, местные изменения сохраняются.",
+    "restored": "Добавлено {n} · Пропущено {s}",
+    "badFile": "Неверная копия. Ничего не импортировано.",
+    "temporary": "Временный сеанс. Экспортируйте перед закрытием.",
+    "storage": "Ошибка хранилища. Проверьте место и повторите попытку.",
+    "conflict": "Изменено в другом месте. Откройте событие заново.",
+    "invalid": "Укажите название и верную дату.",
+    "textSize": "Размер текста",
+    "small": "Мелкий",
+    "medium": "Средний",
+    "large": "Крупный",
+    "extraLarge": "Очень крупный"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "title": "Geri sayım",
+    "today": "Bugün",
+    "add": "Etkinlik ekle",
+    "edit": "Düzenle",
+    "important": "Önemli",
+    "event": "Ad",
+    "date": "Tarih",
+    "cancel": "Vazgeç",
+    "save": "Kaydet",
+    "remove": "Sil",
+    "undo": "Geri al",
+    "deleted": "Etkinlik silindi",
+    "empty": "İlk tarihi aşağıdan ekleyin.",
+    "intro": "Yukarıda geçmiş, aşağıda gelecek var. Bugüne dönmek için üstteki tarihe, düzenlemek veya silmek için etkinliğe dokunun.",
+    "backup": "Yedeği dışa aktar",
+    "restore": "Yedeği içe aktar",
+    "local": "Etkinlikler yalnızca tarayıcıda tutulur. Site verilerini silerseniz kaybolabilir. JSON yedeğini çevrimdışı HTML’den ayrı kaydedin. İçe aktarma tekrarları atlar ve yerel değişiklikleri korur.",
+    "restored": "Eklenen {n} · Atlanan {s}",
+    "badFile": "Yedek geçersiz. Aktarılmadı.",
+    "temporary": "Geçici oturum. Kapatmadan önce dışa aktarın.",
+    "storage": "Depolama hatası. Alanı kontrol edip tekrar deneyin.",
+    "conflict": "Başka yerde değiştirildi. Yeniden açın.",
+    "invalid": "Ad ve geçerli bir tarih girin.",
+    "textSize": "Yazı boyutu",
+    "small": "Küçük",
+    "medium": "Orta",
+    "large": "Büyük",
+    "extraLarge": "Çok büyük"
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "title": "العد التنازلي",
+    "today": "اليوم",
+    "add": "إضافة حدث",
+    "edit": "تعديل الحدث",
+    "important": "مهم",
+    "event": "الاسم",
+    "date": "التاريخ",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "remove": "حذف",
+    "undo": "تراجع",
+    "deleted": "تم الحذف",
+    "empty": "أضف أول تاريخ أدناه.",
+    "intro": "الماضي في الأعلى والمستقبل في الأسفل. اضغط على التاريخ في الأعلى للعودة إلى اليوم أو على الحدث لتعديله أو حذفه.",
+    "backup": "تصدير نسخة",
+    "restore": "استيراد نسخة",
+    "local": "الأحداث محفوظة في هذا المتصفح فقط وقد تُفقد عند مسح بيانات الموقع. احفظ نسخة JSON منفصلة عن ملف HTML. يتخطى الاستيراد التكرارات ويحافظ على التغييرات المحلية.",
+    "restored": "تمت إضافة {n} وتخطي {s}",
+    "badFile": "نسخة غير صالحة. لم يتم استيراد شيء.",
+    "temporary": "جلسة مؤقتة. صدّر نسخة قبل الإغلاق.",
+    "storage": "خطأ في التخزين. تحقق من المساحة وحاول مجددًا.",
+    "conflict": "تغير الحدث في مكان آخر. افتحه مجددًا.",
+    "invalid": "أدخل اسمًا وتاريخًا صالحًا.",
+    "textSize": "حجم النص",
+    "small": "صغير",
+    "medium": "متوسط",
+    "large": "كبير",
+    "extraLarge": "كبير جدًا"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "title": "उलटी गिनती",
+    "today": "आज",
+    "add": "इवेंट जोड़ें",
+    "edit": "इवेंट बदलें",
+    "important": "ज़रूरी",
+    "event": "नाम",
+    "date": "तारीख",
+    "cancel": "रद्द करें",
+    "save": "सहेजें",
+    "remove": "हटाएँ",
+    "undo": "पूर्ववत करें",
+    "deleted": "इवेंट हटाया गया",
+    "empty": "नीचे पहली तारीख जोड़ें।",
+    "intro": "ऊपर बीते दिन और नीचे आने वाले दिन हैं। आज पर लौटने के लिए ऊपर की तारीख दबाएँ। बदलने या हटाने के लिए इवेंट दबाएँ।",
+    "backup": "बैकअप निर्यात करें",
+    "restore": "बैकअप आयात करें",
+    "local": "इवेंट इसी ब्राउज़र में रहते हैं। साइट डेटा मिटाने से वे हट सकते हैं। ऑफ़लाइन HTML से अलग JSON रखें। आयात में दोहराव छोड़े जाते हैं और स्थानीय बदलाव बने रहते हैं।",
+    "restored": "जोड़े गए {n} · छोड़े गए {s}",
+    "badFile": "अमान्य बैकअप। कुछ आयात नहीं हुआ।",
+    "temporary": "अस्थायी सत्र। बंद करने से पहले निर्यात करें।",
+    "storage": "स्टोरेज की समस्या। जगह जाँचकर फिर कोशिश करें।",
+    "conflict": "कहीं और बदलाव हुआ है। फिर खोलें।",
+    "invalid": "नाम और सही तारीख डालें।",
+    "textSize": "टेक्स्ट का आकार",
+    "small": "छोटा",
+    "medium": "मध्यम",
+    "large": "बड़ा",
+    "extraLarge": "बहुत बड़ा"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "title": "দিন গণনা",
+    "today": "আজ",
+    "add": "ইভেন্ট যোগ করুন",
+    "edit": "সম্পাদনা",
+    "important": "গুরুত্বপূর্ণ",
+    "event": "নাম",
+    "date": "তারিখ",
+    "cancel": "বাতিল",
+    "save": "সংরক্ষণ",
+    "remove": "মুছুন",
+    "undo": "ফিরিয়ে আনুন",
+    "deleted": "মুছে ফেলা হয়েছে",
+    "empty": "নিচে প্রথম তারিখ যোগ করুন।",
+    "intro": "উপরে অতীত, নিচে ভবিষ্যৎ। আজকে ফিরতে উপরের তারিখ চাপুন। পরিবর্তন বা মুছতে ইভেন্ট চাপুন।",
+    "backup": "ব্যাকআপ রপ্তানি",
+    "restore": "ব্যাকআপ আমদানি",
+    "local": "ইভেন্ট শুধু এই ব্রাউজারে থাকে। সাইটের ডেটা মুছলে এগুলো হারাতে পারেন। অফলাইন HTML থেকে আলাদা করে JSON রাখুন। আমদানিতে সদৃশ ইভেন্ট বাদ যায় ও স্থানীয় পরিবর্তন বজায় থাকে।",
+    "restored": "যোগ হয়েছে {n} · বাদ গেছে {s}",
+    "badFile": "ভুল ব্যাকআপ। কিছু আমদানি হয়নি।",
+    "temporary": "সাময়িক সেশন। বন্ধ করার আগে রপ্তানি করুন।",
+    "storage": "সংরক্ষণে সমস্যা। জায়গা দেখে আবার চেষ্টা করুন।",
+    "conflict": "অন্যত্র পরিবর্তিত হয়েছে। আবার খুলুন।",
+    "invalid": "নাম ও সঠিক তারিখ দিন।",
+    "textSize": "লেখার আকার",
+    "small": "ছোট",
+    "medium": "মাঝারি",
+    "large": "বড়",
+    "extraLarge": "খুব বড়"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "title": "Hitung mundur",
+    "today": "Hari ini",
+    "add": "Tambah acara",
+    "edit": "Edit acara",
+    "important": "Penting",
+    "event": "Nama",
+    "date": "Tanggal",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "remove": "Hapus",
+    "undo": "Urungkan",
+    "deleted": "Acara dihapus",
+    "empty": "Tambahkan tanggal pertama di bawah.",
+    "intro": "Masa lalu di atas, masa depan di bawah. Ketuk tanggal di atas untuk kembali ke hari ini atau acara untuk mengedit atau menghapusnya.",
+    "backup": "Ekspor cadangan",
+    "restore": "Impor cadangan",
+    "local": "Acara hanya ada di peramban ini. Menghapus data situs bisa menghilangkannya. Simpan JSON terpisah dari HTML luring. Impor melewati duplikat dan menjaga perubahan lokal.",
+    "restored": "Ditambahkan {n} · Dilewati {s}",
+    "badFile": "Cadangan tidak valid. Tidak ada yang diimpor.",
+    "temporary": "Sesi sementara. Ekspor sebelum menutup.",
+    "storage": "Kesalahan penyimpanan. Periksa ruang dan coba lagi.",
+    "conflict": "Diubah di tempat lain. Buka kembali.",
+    "invalid": "Masukkan nama dan tanggal yang valid.",
+    "textSize": "Ukuran teks",
+    "small": "Kecil",
+    "medium": "Sedang",
+    "large": "Besar",
+    "extraLarge": "Sangat besar"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "title": "Đếm ngược",
+    "today": "Hôm nay",
+    "add": "Thêm sự kiện",
+    "edit": "Sửa sự kiện",
+    "important": "Quan trọng",
+    "event": "Tên",
+    "date": "Ngày",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "remove": "Xóa",
+    "undo": "Hoàn tác",
+    "deleted": "Đã xóa sự kiện",
+    "empty": "Thêm ngày đầu tiên ở dưới.",
+    "intro": "Phía trên là quá khứ, phía dưới là tương lai. Chạm ngày ở trên để về hôm nay hoặc chạm sự kiện để sửa hay xóa.",
+    "backup": "Xuất bản sao",
+    "restore": "Nhập bản sao",
+    "local": "Sự kiện chỉ lưu trong trình duyệt này. Xóa dữ liệu trang có thể làm mất sự kiện. Lưu JSON riêng với bản HTML ngoại tuyến. Khi nhập, bản trùng bị bỏ qua và các thay đổi trên máy được giữ lại.",
+    "restored": "Đã thêm {n} · Bỏ qua {s}",
+    "badFile": "Bản sao không hợp lệ. Chưa nhập gì.",
+    "temporary": "Phiên tạm thời. Hãy xuất trước khi đóng.",
+    "storage": "Lỗi lưu trữ. Kiểm tra dung lượng rồi thử lại.",
+    "conflict": "Đã thay đổi ở nơi khác. Hãy mở lại.",
+    "invalid": "Nhập tên và ngày hợp lệ.",
+    "textSize": "Cỡ chữ",
+    "small": "Nhỏ",
+    "medium": "Vừa",
+    "large": "Lớn",
+    "extraLarge": "Rất lớn"
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "title": "นับถอยหลัง",
+    "today": "วันนี้",
+    "add": "เพิ่มกิจกรรม",
+    "edit": "แก้ไขกิจกรรม",
+    "important": "สำคัญ",
+    "event": "ชื่อ",
+    "date": "วันที่",
+    "cancel": "ยกเลิก",
+    "save": "บันทึก",
+    "remove": "ลบ",
+    "undo": "เลิกทำ",
+    "deleted": "ลบกิจกรรมแล้ว",
+    "empty": "เพิ่มวันแรกที่ด้านล่าง",
+    "intro": "ด้านบนคืออดีต ด้านล่างคืออนาคต แตะวันที่ด้านบนเพื่อกลับมาวันนี้ หรือแตะกิจกรรมเพื่อแก้ไขหรือลบ",
+    "backup": "ส่งออกข้อมูลสำรอง",
+    "restore": "นำเข้าข้อมูลสำรอง",
+    "local": "กิจกรรมเก็บในเบราว์เซอร์นี้เท่านั้น การล้างข้อมูลเว็บไซต์อาจทำให้ข้อมูลหาย บันทึก JSON แยกจาก HTML ออฟไลน์ การนำเข้าจะข้ามรายการซ้ำและเก็บการแก้ไขในเครื่อง",
+    "restored": "เพิ่ม {n} · ข้าม {s}",
+    "badFile": "ข้อมูลสำรองไม่ถูกต้อง ไม่มีการนำเข้า",
+    "temporary": "เก็บชั่วคราวเท่านั้น ส่งออกก่อนปิด",
+    "storage": "เกิดข้อผิดพลาดในการจัดเก็บ ตรวจสอบพื้นที่แล้วลองอีกครั้ง",
+    "conflict": "มีการแก้ไขที่อื่น เปิดใหม่อีกครั้ง",
+    "invalid": "ระบุชื่อและวันที่ที่ถูกต้อง",
+    "textSize": "ขนาดตัวอักษร",
+    "small": "เล็ก",
+    "medium": "กลาง",
+    "large": "ใหญ่",
+    "extraLarge": "ใหญ่มาก"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Dates are calendar labels. UTC is only the arithmetic scale, never the user's clock.
+const Timeline = (() => {
+  const pad = n => String(n).padStart(2,'0');
+  function today(now = new Date()) {
+    return [String(now.getFullYear()).padStart(4,'0'),pad(now.getMonth()+1),pad(now.getDate())].join('-');
+  }
+  function day(date) {
+    if (typeof date !== 'string' || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(date)) return NaN;
+    const stamp = Date.parse(date+'T00:00:00Z');
+    return Number.isFinite(stamp) && new Date(stamp).toISOString().slice(0,10)===date ? stamp/86400000 : NaN;
+  }
+  function arrange(events, now) {
+    const anchor = {date:now};
+    const ordered = [anchor,...events].sort((a,b)=>day(a.date)-day(b.date));
+    let last;
+    return ordered.map(event=>{
+      const n = day(event.date);
+      const gap = last===undefined ? 0 : Math.min(96,Math.round(12*Math.log2(1+n-last)));
+      last = n;
+      return {event,marker:event===anchor,gap,days:n-day(now)};
+    });
+  }
+
+  function clean(e) {
+    if (!e || !Number.isFinite(day(e.date)) || typeof e.name!=='string' || !e.name.trim() ||
+        e.name.length>160 || /[\r\n\0]/.test(e.name) || typeof e.important!=='boolean' ||
+        typeof e.id!=='string' || !/^[0-9a-f]{32}$/.test(e.id)) throw Error('invalid');
+    return {id:e.id,name:e.name.trim(),date:e.date,important:e.important};
+  }
+  function createId() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+  }
+  function decode(text) {
+    const data = JSON.parse(text);
+    if (data?.app!=='countdown' || data.format!==1 || !Array.isArray(data.events)) throw Error('invalid');
+    return data.events.map(clean);
+  }
+  // A matching ID can be an older copy of a rescheduled event. Keep the local edit.
+  function additions(current, imported) {
+    const ids = new Set(current.map(e=>e.id));
+    const signature = e=>JSON.stringify([e.name,e.date,e.important]);
+    // Keep distinct IDs in a complete backup even if the user made identical entries.
+    const seen = new Set(current.map(signature));
+    return imported.filter(e=>{
+      const value = signature(e);
+      if (ids.has(e.id) || seen.has(value)) return false;
+      ids.add(e.id);
+      return true;
+    });
+  }
+  function open() {
+    return new Promise((resolve,reject)=>{
+      const request = indexedDB.open('countdown.events', 1);
+      request.onupgradeneeded = ()=>request.result.createObjectStore('events',{keyPath:'id'});
+      request.onerror = request.onblocked = ()=>reject(Error('storage'));
+      request.onsuccess = ()=>{
+        const db = request.result;
+        db.onversionchange = ()=>db.close();
+        resolve(db);
+      };
+    });
+  }
+  // Read and compare inside the same transaction as the write. Never replace a stale list.
+  function transact(db, change) {
+    return new Promise((resolve,reject)=>{
+      const tx = db.transaction('events',change?'readwrite':'readonly');
+      const store = tx.objectStore('events');
+      let result, failure;
+      tx.oncomplete = ()=>resolve(result);
+      tx.onabort = ()=>reject(failure || Error('storage'));
+      const request = store.getAll();
+      request.onsuccess = ()=>{
+        try {
+          const records = request.result.map(clean);
+          if (!change) { result=records; return; }
+          if (change.imported) {
+            const fresh = additions(records,change.imported);
+            for (const event of fresh) store.add(event);
+            result=fresh.length;
+            return;
+          }
+          const {before,after} = change;
+          if (before) {
+            const saved = records.find(e=>e.id===before.id);
+            if (JSON.stringify(saved)!==JSON.stringify(before)) throw Error('conflict');
+            if (after) store.put(clean(after));
+            else store.delete(before.id);
+          } else store.add(clean(after));
+        } catch (error) {
+          failure=error;
+          tx.abort();
+        }
+      };
+    });
+  }
+  return {today,day,arrange,clean,createId,decode,additions,open,transact};
+})();
+if (typeof module!=='undefined') module.exports=Timeline;
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'countdown.language';
+const language = el('language');
+const dialog = el('info'), editor = el('editor'), paper = el('paper'), rows = el('rows');
+const sizeKey = 'countdown.textSize';
+const sizeOptions = Array.from(el('textSize').querySelectorAll('input'));
+let savedSize;
+try { savedSize=localStorage.getItem(sizeKey) } catch {}
+const initialSize=sizeOptions.find(option=>option.value===savedSize) || sizeOptions.find(option=>option.defaultChecked);
+initialSize.checked=true;
+paper.dataset.size=initialSize.value;
+el('textSize').onchange=({target})=>{
+  // Keep the event nearest the middle in view even when long titles reflow.
+  const middle=paper.scrollTop+paper.clientHeight/2;
+  const offset=row=>row.offsetTop+row.offsetHeight/2;
+  const anchor=Array.from(rows.children).reduce((best,row)=>
+    Math.abs(offset(row)-middle)<Math.abs(offset(best)-middle)?row:best);
+  const distance=offset(anchor)-middle;
+  paper.dataset.size=target.value;
+  paper.scrollTop=offset(anchor)-distance-paper.clientHeight/2;
+  try { localStorage.setItem(sizeKey,target.value) } catch {}
+};
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+let code, t, now = Timeline.today(), events = [], db, memory = false, loaded = false;
+let original, deleted, undoTimer, writing = false, midnight, channel;
+const node = (tag, text, css) => {
+  const out=document.createElement(tag);
+  if (css) out.className=css;
+  if (text!==undefined) out.textContent=text;
+  return out;
+};
+const show = (id, key) => {
+  const out=el(id);
+  out.hidden=!key;
+  out.textContent=t[key]||'';
+  out.dataset.message=key||'';
+};
+const report = err => err.message==='conflict' ? 'conflict' : 'storage';
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [lang, text] of Object.entries(messages)) language.add(new Option(text.name,lang));
+
+function translate() {
+  code = choice || detectLanguage(navigator.languages,navigator.language);
+  t=messages[code];
+  document.documentElement.lang=code;
+  document.documentElement.dir=code==='ar'?'rtl':'ltr';
+  document.title=t.title;
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').content=t.title;
+  document.querySelector('link[rel="manifest"]')?.setAttribute('href','./manifest-'+code+'.webmanifest');
+  language.options[0].textContent=t.auto;
+  language.value=choice||'auto';
+  for(const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  paper.setAttribute('aria-label',t.title);
+  for(const n of document.querySelectorAll('[data-text]')) n.textContent=t[n.dataset.text];
+  for(const n of document.querySelectorAll('[data-message]')) n.textContent=t[n.dataset.message]||'';
+  render(loaded?'keep':'today');
+}
+language.onchange = () => {
+  choice=matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey,choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol!=='file:') {
+    const url=new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null,'',url);
+  }
+  translate();
+};
+window.addEventListener('languagechange',()=>{if(!choice) translate()});
+el('help').onclick=()=>{
+  show('result');
+  dialog.showModal();
+  dialog.scrollTop=0;
+};
+
+function center() {
+  const line=el('today');
+  paper.scrollTop=line.offsetTop+(line.offsetHeight-paper.clientHeight)/2;
+}
+function dayLabel(days,formatter) {
+  const n=Math.abs(days);
+  if (!n) return [{value:t.today}];
+  if (code.startsWith('zh') || code==='en') {
+    const unit=n===1?' day':' days';
+    const [first,last]=code==='en' ? ['',unit+(days<0?' ago':' left')] :
+      [days<0?(code==='zh-TW'?'已過 ':'已过 '):'剩 ',' 天'];
+    return [{value:first},{value:String(n),type:'integer'},{value:last}];
+  }
+  return formatter.formatToParts(days,'day');
+}
+function render(target='keep') {
+  const anchor = el('today');
+  const distance = anchor ? anchor.offsetTop-paper.scrollTop : 0;
+  const visible = Array.from(rows.children).find(row=>row.offsetTop+row.offsetHeight>paper.scrollTop);
+  const inset = visible ? visible.offsetTop-paper.scrollTop : 0;
+  const nearToday = anchor && Math.abs(distance + (anchor.offsetHeight-paper.clientHeight)/2)<2;
+  const focus = document.activeElement?.dataset.id;
+  const dateFormat = new Intl.DateTimeFormat(code,{month:'short',day:'numeric',timeZone:'UTC',calendar:'gregory'});
+  const dm=new Intl.DateTimeFormat(code,{month:'numeric',day:'numeric',calendar:'gregory',timeZone:'UTC'});
+  const relative = new Intl.RelativeTimeFormat(code);
+  const date = dateFormat.format(new Date(now+'T00:00:00Z'));
+  el('calendar').textContent=date;
+  el('home').title=el('home').ariaLabel=t.today+' · '+date;
+  const fragment=document.createDocumentFragment();
+  const ordered=Timeline.arrange(events,now);
+  let changed;
+  for(const {event,marker,gap,days} of ordered) {
+    let row;
+    if (marker) {
+      row=node('div',undefined,'today');
+      row.id='today';
+      const stamp=node('time',t.today+'  '+date);
+      stamp.dateTime=now;
+      row.append(stamp);
+    } else {
+      row=node('button',undefined,'entry'+(days<0?' past':''));
+      row.dataset.id=event.id;
+      row.setAttribute('aria-haspopup','dialog');
+      const dot=node('span',undefined,'dot');
+      if (event.important) {
+        dot.classList.add('on');
+        dot.append(node('span',t.important,'sr'));
+      }
+      const when=node('time');
+      when.dateTime=event.date;
+      when.dir='ltr';
+      const [year,month,day]=event.date.split('-');
+      if (year!==now.slice(0,4)) when.append(node('small',year));
+      when.append(code.startsWith('zh')?Number(month)+'/'+Number(day):dm.format(new Date(event.date+'T00:00Z')));
+      const name=node('bdi',event.name,'name');
+      const value=node('span',undefined,'days');
+      for(const part of dayLabel(days,relative)) value.append(part.type==='integer'?node('b',part.value):part.value);
+      row.append(dot,when,name,value);
+      row.onclick=()=>edit(event);
+      if(event.id===target) changed=row;
+    }
+    row.style.marginBlockStart='calc('+gap+'px * var(--scale))';
+    fragment.append(row);
+  }
+  if (loaded && !events.length) fragment.append(node('p',t.empty,'empty'));
+  rows.replaceChildren(fragment);
+  const kept = visible?.dataset.id && rows.querySelector('[data-id="'+visible.dataset.id+'"]');
+  if (target==='today' || !anchor || nearToday) center();
+  else paper.scrollTop=kept ? kept.offsetTop-inset : el('today').offsetTop-distance;
+  if(changed) changed.scrollIntoView({block:'nearest'});
+  if(focus) rows.querySelector('[data-id="'+focus+'"]')?.focus({preventScroll:true});
+}
+el('home').onclick=center;
+let lastHeight=0;
+new ResizeObserver(()=>{
+  const height=paper.clientHeight;
+  const atCenter=!lastHeight || Math.abs(el('today').offsetTop-paper.scrollTop+(el('today').offsetHeight-lastHeight)/2)<3;
+  const previous=paper.scrollTop;
+  rows.style.paddingBlock=Math.ceil(height/2)+'px';
+  if(atCenter) center();
+  else paper.scrollTop=previous+(height-lastHeight)/2;
+  lastHeight=height;
+}).observe(paper);
+
+function edit(event) {
+  original=event;
+  el('editTitle').textContent=event?t.edit:t.add;
+  el('remove').hidden=!event;
+  el('important').checked=!!event?.important;
+  el('event').value=event?.name||'';
+  el('date').value=event?.date||Timeline.today();
+  show('problem');
+  editor.showModal();
+  editor.scrollTop=0;
+  el('event').focus();
+}
+el('add').onclick=()=>edit();
+el('cancel').onclick=()=>editor.close();
+el('entry').addEventListener('input',()=>{
+  if(el('problem').dataset.message==='invalid') show('problem');
+});
+editor.oncancel=e=>{if(writing)e.preventDefault()};
+function fitEditor() {
+  const viewport=window.visualViewport;
+  if (!viewport) return;
+  editor.style.setProperty('--vh',viewport.height+'px');
+  editor.style.setProperty('--top',viewport.offsetTop+'px');
+  if (editor.open && document.activeElement?.matches('input')) {
+    document.activeElement.scrollIntoView({block:'nearest'});
+  }
+}
+window.visualViewport?.addEventListener('resize',fitEditor);
+window.visualViewport?.addEventListener('scroll',fitEditor);
+editor.addEventListener('focusin',fitEditor);
+fitEditor();
+
+async function refresh(target) {
+  if(db) {
+    try {
+      events=await Timeline.transact(db);
+      show('warning');
+    } catch {
+      show('warning','storage');
+      return;
+    }
+  }
+  loaded=true;
+  el('add').disabled=false;
+  if (deleted && events.some(event=>event.id===deleted.id)) clearUndo();
+  render(target);
+}
+async function write(change,target) {
+  let count;
+  if (memory) {
+    if (change.imported) {
+      const fresh=Timeline.additions(events,change.imported);
+      events.push(...fresh);
+      count=fresh.length;
+    } else {
+      if (change.before) events=events.filter(e=>e.id!==change.before.id);
+      if (change.after) events.push(change.after);
+    }
+  } else {
+    count=await Timeline.transact(db,change);
+    if(change.after || count) window.dispatchEvent(new Event('countdown-saved'));
+    channel?.postMessage('changed');
+  }
+  await refresh(target);
+  return count;
+}
+function clearUndo() {
+  clearTimeout(undoTimer);
+  deleted=null;
+  el('snack').hidden=true;
+}
+async function save(after) {
+  if (writing) return;
+  writing=true;
+  for(const id of ['save','cancel','remove']) el(id).disabled=true;
+  try {
+    await write({before:original,after},after?.id);
+    editor.close();
+    if (!after) {
+      clearUndo();
+      deleted=original;
+      el('snack').hidden=false;
+      undoTimer=setTimeout(clearUndo,12000);
+      el('undo').focus({preventScroll:true});
+    } else {
+      rows.querySelector('[data-id="'+after.id+'"]')?.focus({preventScroll:true});
+    }
+  } catch(err) {
+    show('problem',report(err));
+    el('problem').scrollIntoView({block:'nearest'});
+  } finally {
+    for(const id of ['save','cancel','remove']) el(id).disabled=false;
+    writing=false;
+  }
+}
+el('entry').onsubmit=e=>{
+  e.preventDefault();
+  const name=el('event').value.trim(),date=el('date').value;
+  if (!name || !Number.isFinite(Timeline.day(date))) {
+    show('problem','invalid');
+    el(!name?'event':'date').focus();
+    return;
+  }
+  save({id:original?.id||Timeline.createId(),name,date,important:el('important').checked});
+};
+el('remove').onclick=()=>{if(original)save(null)};
+el('undo').onclick=async()=>{
+  if(!deleted || writing) return;
+  writing=true;
+  clearTimeout(undoTimer);
+  try {
+    await write({after:deleted},deleted.id);
+    clearUndo();
+  } catch {show('warning','storage')}
+  finally {writing=false}
+};
+
+el('export').onclick=async()=>{
+  try {
+    const records=db?await Timeline.transact(db):events;
+    const data=JSON.stringify({app:'countdown',format:1,events:records},null,2);
+    const link=node('a');
+    const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+    link.setAttribute('href',url);
+    link.download='countdown-'+Timeline.today()+'.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  } catch {show('result','storage')}
+};
+el('import').onclick=()=>el('file').click();
+el('file').onchange=async()=>{
+  const file=el('file').files[0];
+  if(!file) return;
+  el('file').value='';
+  el('import').disabled=true;
+  try {
+    let imported;
+    try {imported=Timeline.decode(await file.text())}
+    catch {show('result','badFile');return}
+    const added=await write({imported},'today');
+    show('result','restored');
+    el('result').textContent=t.restored.replace('{n}',added).replace('{s}',imported.length-added);
+    el('result').scrollIntoView({block:'nearest'});
+  } catch {show('result','storage')}
+  finally {el('import').disabled=false}
+};
+function clock() {
+  clearTimeout(midnight);
+  const time=new Date();
+  const date=Timeline.today(time);
+  if (date!==now) {
+    now=date;
+    render('today');
+  }
+  const next=new Date(time);
+  next.setHours(24,0,0,50);
+  midnight=setTimeout(clock,next-time);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden) {
+    clock();
+    if(loaded && db) refresh();
+  }
+});
+window.addEventListener('pageshow',e=>{clock();if(e.persisted)refresh('today')});
+translate();
+clock();
+(async()=>{
+  try {
+    db=await Timeline.open();
+    db.onclose=()=>show('warning','storage');
+  } catch {
+    memory=true;
+    show('warning','temporary');
+  }
+  if(db) {
+    try {
+      channel=new BroadcastChannel('countdown.events');
+      channel.onmessage=()=>refresh();
+    } catch {}
+  }
+  await refresh('today');
+})();
+</script>
+</body>
+</html>

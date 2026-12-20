@@ -1,0 +1,35 @@
+# 倒數日 Countdown 交接
+
+## 2026-12-21 v001 首次發布
+
+- 使用者已同意本機提交、建立公開 GitHub 專案 peterkuo/countdown、main 根目錄 Pages 與目錄同步。正式入口 https://peterkuo.github.io/countdown/ ，公開清單 https://peterkuo.github.io/webApps/ 。
+- 同步 webapp-kit 2fc4930 的規則快照和英文名稱驗證器。公開清單、安裝名稱和分頁統一 Countdown。補齊 19 個 sitemap 網址及語言交互連結，未提供 Search Console 專用驗證資料。
+- 首次提交後登記本機專案與收件對話。以 git log、GitHub Pages 部署及共用庫驗收紀錄查核發布結果。歷史索引首發為空。
+
+## 2026-12-21 v001 字級調整
+
+- 使用者同意四段清單字級與預設「大」。字級調整與首發沿用同一版號。
+- 在「？」最上方用原生單選鈕提供小、中、大、特大，事件名稱依序為 17、20、23、27 px，天數數字 21、25、29、34 px。日期、紅點、行高、相鄰日期的對數留白以名稱的相對比例縮放。清單以外的操作列與表單維持原尺寸。特大在 432px 以下、大在 370px 以下把日期移到名稱下方。字級儲存鍵為 countdown.textSize，檔案和歷史版沿用既有隔離，沒有修改事件資料結構。
+- 本輪重建 offline.html，20 項 Node 測試通過。Edge 159 獨立環境 tools/browser.cjs 驗證四段字級、預設大、切換時今天置中或保留畫面中段事件、重開保留設定、鍵盤調整離線版、11 種視窗和 18 語系窄版，以及原有事件、儲存、備份、離線回歸。另以 375px 視窗驗證長名稱與四位數天數，調整後可並列。手機平板實機仍待測。
+
+## 2026-12-21 v001 本機首版
+
+- 來源為「打造極簡倒數日列表」對話，使用者已確認版面與實作。手機和平板優先，電腦功能完整。全新專案，沒有舊網址或舊資料遷移。
+
+## 產品決定與操作
+
+- 參考紙本手帳記日期的情境，來源在 RIGHTS.md。無特定機型。常用動作是看、上下捲，操作頻率其次為新增，偶爾改期、刪除與備份。整列可點，兩手拇指可按底部新增，日期使用裝置原生控制項。頂端日期可回今天，刪除分離且可在 12 秒內復原。保留頂端安全區另加 40px，矮螢幕 28px。
+- 同一捲軸，開啟時今天在可讀區中央，往上過去、往下未來，今天的事件緊接今天線。紅點不改排序。相鄰日期含今天節點，額外留白為 min(96, round(12 × log₂(1 + 日差))) px，跨年顯示年份。沒有分類、時間輸入、循環、通知、帳號或同步。
+- index.html 與 style.css 管介面，app.js 管捲動、語言、編輯、跨午夜及回前景，timeline.js 處理日期、清單、JSON 和 IndexedDB。locales.js、18 個語言 manifest、tools/directory-names.json 同步維護。tools/icons.mjs 產生原創日曆圖示，已有圖檔時拒絕覆寫。
+- 日期以當地日曆 YYYY-MM-DD 保存，日差用 UTC 日序消除夏令時間影響。IndexedDB countdown.events 第 1 版，events 以隨機 id 為鍵，和頁面快取分開。儲存時逐筆比較避免舊分頁覆寫，BroadcastChannel 提醒其他分頁。無法開啟時明示暫存，匯出仍可用。網站版成功寫入請求持久儲存，瀏覽器可拒絕。
+- JSON 格式 app=countdown、format=1、events 包含 id、name、date、important。匯入前驗整份，合併跳過已存在 ID 或本機同名同日同重要性的事件。保留本機修改。備份是未加密私人資料。不同來源、瀏覽器與裝置須手動匯出與匯入，清除網站資料與私密模式皆有遺失風險。
+- 版本為 version.js v001。sw.js 依範圍隔離 browser 與 manual 快取，site.js 處理手動更新、正式站瀏覽計數。離線 HTML 由原始檔建置，無個人內容與統計。tools/history.mjs 將歷史版資料庫、廣播及偏好轉為 archive:countdown:版號: 前綴。首版 history/index.json 為空，首次發布不需封存。舊版固定、隔離，下載檔不自動更新。
+
+## 驗證紀錄與下一步
+
+- 安裝、測試、預覽與發布指令見 README.md。node tools/prepare-preview.mjs 已執行，node --test tools/verify.mjs tools/countdown.test.mjs 共 20 項通過。含日曆邊界、對數間距、備份驗證、18 語系、快取模式、模擬斷線升級、歷史隔離、下載與統計測試。瀏覽器整合測試見 tools/browser.cjs。
+- Windows Edge 159 無頭瀏覽器獨立設定檔，依序模擬 iPhone、iPad、Android 手機與平板尺寸，含橫向、320px 窄視窗和桌面共 11 尺寸。通過今天置中、重要、改期、刪除復原、重開、跨午夜、長文字、矮視窗輸入、儲存失敗保留輸入、暫存匯出、兩分頁衝突、JSON 來回、壞檔與重複匯入、18 語系窄版、網址覆蓋與自動偵測。另驗滑鼠、鍵盤、Esc 取消、全寬及半寬。初測窄螢幕問號超出標題邊界，移除負邊距後複驗通過。
+- 已測 Ctrl+S 與問號下載、乾淨設定檔斷網由 file 開啟並編輯重載、一般版離線重開、模擬主畫面同版手動更新及斷網重開。以攔截的 v001 歷史頁驗證與目前版各自可存取獨立資料。實際舊版、跨版本部署與實機升級待有正式版本再驗。macOS ⌘S 僅測模擬事件。
+- 已登記 Local 清單 countdown，入口 /countdown/，本機與同機區網網址均確認顯示倒數日 v001。HTTP 區網無安全環境的 Service Worker，需用 localhost 或 HTTPS 驗離線。測試圖檔和私人 IP 未入專案。
+- iPhone 與 iPad Safari、Android Chrome 實機未驗。需實測觸控、鍵盤、分割視窗、工具列伸縮、頂端清晰度、握持、主畫面安裝名稱、獨立啟動與持久儲存。模擬不等於實機。
+- 發布後用 node ../webapp-kit/tools/audit.mjs report countdown 確認最近驗收狀態。正式瀏覽統計後台收件與 Google 驗證、提交及索引待查。

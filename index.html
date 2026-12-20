@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#faf8f2">
+  <meta name="description" content="Count the days to important dates on a quiet, scrollable timeline. Save events on your device and back them up offline.">
+  <meta name="apple-mobile-web-app-title" content="Countdown">
+  <title>Countdown</title>
+  <!-- web:head -->
+  <link rel="canonical" href="https://peterkuo.github.io/countdown/">
+  <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/countdown/">
+  <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/countdown/?lang=en">
+  <link rel="alternate" hreflang="zh-TW" href="https://peterkuo.github.io/countdown/?lang=zh-TW">
+  <link rel="alternate" hreflang="zh-CN" href="https://peterkuo.github.io/countdown/?lang=zh-CN">
+  <link rel="alternate" hreflang="ja" href="https://peterkuo.github.io/countdown/?lang=ja">
+  <link rel="alternate" hreflang="ko" href="https://peterkuo.github.io/countdown/?lang=ko">
+  <link rel="alternate" hreflang="es" href="https://peterkuo.github.io/countdown/?lang=es">
+  <link rel="alternate" hreflang="pt" href="https://peterkuo.github.io/countdown/?lang=pt">
+  <link rel="alternate" hreflang="fr" href="https://peterkuo.github.io/countdown/?lang=fr">
+  <link rel="alternate" hreflang="de" href="https://peterkuo.github.io/countdown/?lang=de">
+  <link rel="alternate" hreflang="it" href="https://peterkuo.github.io/countdown/?lang=it">
+  <link rel="alternate" hreflang="ru" href="https://peterkuo.github.io/countdown/?lang=ru">
+  <link rel="alternate" hreflang="tr" href="https://peterkuo.github.io/countdown/?lang=tr">
+  <link rel="alternate" hreflang="ar" href="https://peterkuo.github.io/countdown/?lang=ar">
+  <link rel="alternate" hreflang="hi" href="https://peterkuo.github.io/countdown/?lang=hi">
+  <link rel="alternate" hreflang="bn" href="https://peterkuo.github.io/countdown/?lang=bn">
+  <link rel="alternate" hreflang="id" href="https://peterkuo.github.io/countdown/?lang=id">
+  <link rel="alternate" hreflang="vi" href="https://peterkuo.github.io/countdown/?lang=vi">
+  <link rel="alternate" hreflang="th" href="https://peterkuo.github.io/countdown/?lang=th">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./timeline.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header>
+      <div class="heading"><h1 data-text="title">Countdown</h1><small id="version" dir="ltr"></small></div>
+      <button id="home" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18M8 15h3"/></svg>
+        <span id="calendar"></span>
+      </button>
+      <label class="language">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 9h18M3 15h18"/></svg>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="help" aria-label="Help" aria-haspopup="dialog"><span>?</span></button>
+    </header>
+    <section id="paper" tabindex="0" aria-label="Countdown">
+      <div id="rows"></div>
+    </section>
+    <div class="bottom">
+      <p id="warning" role="alert" hidden></p>
+      <div id="snack" role="status" hidden><span data-text="deleted">Deleted</span>
+        <button id="undo" data-text="undo">Undo</button></div>
+      <button id="add" class="solid" aria-haspopup="dialog" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>
+        <span data-text="add">Add event</span>
+      </button>
+    </div>
+  </main>
+  <dialog id="info" aria-labelledby="guide">
+    <form method="dialog" class="bar">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <fieldset id="textSize">
+      <legend data-text="textSize">Text size</legend>
+      <div class="sizes">
+        <label><input type="radio" name="size" value="s"><span><b aria-hidden="true">A</b><span data-text="small">Small</span></span></label>
+        <label><input type="radio" name="size" value="m"><span><b aria-hidden="true">A</b><span data-text="medium">Medium</span></span></label>
+        <label><input type="radio" name="size" value="l" checked><span><b aria-hidden="true">A</b><span data-text="large">Large</span></span></label>
+        <label><input type="radio" name="size" value="xl"><span><b aria-hidden="true">A</b><span data-text="extraLarge">Extra large</span></span></label>
+      </div>
+    </fieldset>
+    <p data-text="intro"></p>
+    <div class="backup">
+      <button id="export" data-text="backup">Export backup</button>
+      <button id="import" data-text="restore">Import backup</button>
+      <input type="file" accept=".json,application/json" id="file" hidden>
+    </div>
+    <p data-text="local"></p>
+    <p id="result" role="status" hidden></p>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="countdown.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+    </footer>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <form id="entry" novalidate>
+      <div class="bar">
+        <button id="cancel" type="button" data-text="cancel">Cancel</button>
+        <h2 id="editTitle"></h2>
+        <button class="solid" id="save" type="submit" data-text="save">Save</button>
+      </div>
+      <label class="mark"><input type="checkbox" id="important"><span data-text="important">Important</span></label>
+      <label class="field"><span data-text="event">Name</span>
+        <input type="text" id="event" dir="auto" autocomplete="off" maxlength="160" required autofocus>
+      </label>
+      <label class="field"><span data-text="date">Date</span>
+        <input type="date" id="date" min="0001-01-01" max="9999-12-31" required>
+      </label>
+      <p role="alert" id="problem" hidden></p>
+      <button type="button" data-text="remove" id="remove">Delete</button>
+    </form>
+  </dialog>
+</body>
+</html>
