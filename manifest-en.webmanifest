@@ -1,6 +1,6 @@
 {
-  "name": "Countdown",
-  "short_name": "Countdown",
+  "name": "Days",
+  "short_name": "Days",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

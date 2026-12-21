@@ -130,6 +130,9 @@ async function centered(p) {
       assert.ok(await p.evaluate(()=>document.getElementById('info').scrollWidth<=document.getElementById('info').clientWidth+1),lang);
       await tap('#close');
       assert.equal(await p.title(),m.title);
+      assert.equal(await text('h1'),m.title);
+      assert.equal(await p.getAttribute('#paper','aria-label'),m.title);
+      assert.equal(await p.getAttribute('meta[name="apple-mobile-web-app-title"]','content'),m.title);
       assert.equal(await p.locator('html').getAttribute('dir'),lang==='ar'?'rtl':'ltr');
       assert.equal(await p.getAttribute('link[rel=manifest]','href'),'./manifest-'+lang+'.webmanifest');
       await tap('#add');
@@ -141,7 +144,7 @@ async function centered(p) {
     }
     await p.reload();await ready(p);assert.equal(await p.title(),messages.th.title);
     await p.goto(url+'?lang=de');await ready(p);assert.equal(await p.title(),messages.de.title);
-    await p.selectOption('#language','auto');assert.equal(await p.title(),'倒數日');
+    await p.selectOption('#language','auto');assert.equal(await p.title(),'日子');
     console.log('18 locales and language selection passed');
     const other=await ctx.newPage();
     await other.clock.install({time:new Date('2026-12-21T23:59:00+08:00')});

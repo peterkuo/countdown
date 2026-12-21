@@ -1,6 +1,6 @@
-# Countdown
+# Days
 
-[Open Countdown](https://peterkuo.github.io/countdown/) · [繁體中文](https://peterkuo.github.io/countdown/?lang=zh-TW) · [Explore the app directory](https://peterkuo.github.io/webApps/)
+[Open Days](https://peterkuo.github.io/countdown/) · [繁體中文](https://peterkuo.github.io/countdown/?lang=zh-TW) · [Explore the app directory](https://peterkuo.github.io/webApps/)
 
 A quiet list of dates for phones, tablets and desktops. Today opens in the middle. Scroll up for earlier events and down for upcoming ones. Tap the calendar at the top to return to today. Larger gaps between events mean more days in between.
 

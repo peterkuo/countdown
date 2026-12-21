@@ -1,4 +1,11 @@
-# 倒數日 Countdown 交接
+# 日子 Days 交接
+
+## 2026-12-22 v002 本機預覽
+
+- 批次 #459。英文改為 Days，繁簡中文均為「日子」。頁首、分頁、輔助標籤、安裝名稱、離線版及目錄名稱同步，其他 15 種語言保留原名。名稱初查見 RIGHTS.md。
+- 保留 peterkuo/countdown、原網址、安裝識別、資料鍵、檔名及備份格式。Edge 獨立設定檔在同一網址用 v001 建立重要事件及備份，再載入 v002，確認名稱、日期、紅點、語言與特大字級保留，刪除後能從 v001 備份還原。
+- 已用 prepare-preview.mjs 建置 v002，22 項 Node 測試通過。Edge tools/browser.cjs 通過 11 種視窗、18 語系、事件操作、儲存、模擬安裝更新、離線重開及單檔測試。已安裝的主畫面圖示是否更新名稱仍待手機平板實測。
+- Local 清單已更新，正式站仍為 v001（7475822）。尚未暫存、提交或發布，待確認 Git 與 GH。發布時沿用 v002，核對 v001 封存及公開 webApps 清單同步。
 
 ## 2026-12-21 v001 首次發布
 
@@ -23,9 +30,9 @@
 - index.html 與 style.css 管介面，app.js 管捲動、語言、編輯、跨午夜及回前景，timeline.js 處理日期、清單、JSON 和 IndexedDB。locales.js、18 個語言 manifest、tools/directory-names.json 同步維護。tools/icons.mjs 產生原創日曆圖示，已有圖檔時拒絕覆寫。
 - 日期以當地日曆 YYYY-MM-DD 保存，日差用 UTC 日序消除夏令時間影響。IndexedDB countdown.events 第 1 版，events 以隨機 id 為鍵，和頁面快取分開。儲存時逐筆比較避免舊分頁覆寫，BroadcastChannel 提醒其他分頁。無法開啟時明示暫存，匯出仍可用。網站版成功寫入請求持久儲存，瀏覽器可拒絕。
 - JSON 格式 app=countdown、format=1、events 包含 id、name、date、important。匯入前驗整份，合併跳過已存在 ID 或本機同名同日同重要性的事件。保留本機修改。備份是未加密私人資料。不同來源、瀏覽器與裝置須手動匯出與匯入，清除網站資料與私密模式皆有遺失風險。
-- 版本為 version.js v001。sw.js 依範圍隔離 browser 與 manual 快取，site.js 處理手動更新、正式站瀏覽計數。離線 HTML 由原始檔建置，無個人內容與統計。tools/history.mjs 將歷史版資料庫、廣播及偏好轉為 archive:countdown:版號: 前綴。首版 history/index.json 為空，首次發布不需封存。舊版固定、隔離，下載檔不自動更新。
+- 版號見 version.js。sw.js 依範圍隔離 browser 與 manual 快取，site.js 處理手動更新、正式站瀏覽計數。離線 HTML 由原始檔建置，無個人內容與統計。tools/history.mjs 將歷史版資料庫、廣播及偏好轉為 archive:countdown:版號: 前綴。首版 history/index.json 為空，首次發布不需封存。舊版固定、隔離，下載檔不自動更新。
 
-## 驗證紀錄與下一步
+## v001 驗證紀錄與下一步
 
 - 安裝、測試、預覽與發布指令見 README.md。node tools/prepare-preview.mjs 已執行，node --test tools/verify.mjs tools/countdown.test.mjs 共 20 項通過。含日曆邊界、對數間距、備份驗證、18 語系、快取模式、模擬斷線升級、歷史隔離、下載與統計測試。瀏覽器整合測試見 tools/browser.cjs。
 - Windows Edge 159 無頭瀏覽器獨立設定檔，依序模擬 iPhone、iPad、Android 手機與平板尺寸，含橫向、320px 窄視窗和桌面共 11 尺寸。通過今天置中、重要、改期、刪除復原、重開、跨午夜、長文字、矮視窗輸入、儲存失敗保留輸入、暫存匯出、兩分頁衝突、JSON 來回、壞檔與重複匯入、18 語系窄版、網址覆蓋與自動偵測。另驗滑鼠、鍵盤、Esc 取消、全寬及半寬。初測窄螢幕問號超出標題邊界，移除負邊距後複驗通過。

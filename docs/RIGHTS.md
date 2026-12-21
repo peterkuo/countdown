@@ -13,6 +13,10 @@ Playwright 與 Edge 僅作開發驗收，未打包。2026-12-21 查核 [GitHub P
 
 名稱初查可見[其他事件倒數工具](https://apps.apple.com/us/app/countdown-event-countdown/id983258067)使用 Countdown 字樣。參考 [USPTO 的描述性名稱說明](https://www.uspto.gov/trademarks/basics/strong-trademarks)，本頁以 Countdown 描述用途，採獨立圖示與網址，不借用他方識別。這是公開用途查核，未做全球逐地商標檢索。
 
+## v002 顯示名稱查核（2026-12-22）
+
+使用者指定英文 Days、繁簡中文「日子」。[App Store 上的 Days • Countdown & Widgets](https://apps.apple.com/us/app/days-countdown-widgets/id939368917) 也是日期倒數工具，有名稱混淆可能。本專案沿用原創日曆圖示、TaiOne 署名與原有 countdown 網址，未採用他方素材或宣稱關聯。這是公開名稱初查，尚未逐地核對商標註冊。
+
 ## 歷史版本
 
 每次封存核對原版 LICENSE、第三方素材與再散布條件，保留原始署名及完整授權。封存自乾淨的單檔，為隔離偏好、限制連線與下載加入必要程式，未新增外部服務。歷史檔不載入統計，排除重大風險版時也要撤下檔案。

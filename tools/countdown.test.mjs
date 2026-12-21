@@ -65,6 +65,19 @@ test('canonical, sitemap and the language alternatives share one public path',()
   const alternatives=Array.from(html.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g));
   assert.deepEqual(alternatives.map(m=>m[1]),['x-default',...Object.keys(messages)]);
   assert.deepEqual(alternatives.map(m=>m[2]),urls);
-  assert.equal(names.en,'Countdown');
-  assert.equal(names['zh-TW'],'倒數日');
+});
+test('Days and 日子 are consistent across the page, offline copy and installation names',()=>{
+  for (const [code,title] of Object.entries({en:'Days','zh-TW':'日子','zh-CN':'日子'})) {
+    assert.equal(names[code],title);
+    assert.equal(messages[code].title,title);
+  }
+  assert.deepEqual(JSON.parse(read('manifest.webmanifest')),JSON.parse(read('manifest-en.webmanifest')));
+  for (const file of ['index.html','offline.html']) {
+    const html=read(file);
+    assert.ok(html.includes('<title>Days</title>'));
+    assert.ok(html.includes('name="apple-mobile-web-app-title" content="Days"'));
+    assert.ok(html.includes('<h1 data-text="title">Days</h1>'));
+    assert.ok(html.includes('aria-label="Days"'));
+    assert.doesNotMatch(html,/Countdown|倒數日|倒数日/);
+  }
 });
