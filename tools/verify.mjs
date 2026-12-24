@@ -37,9 +37,23 @@ test('one portable file with same version and full license', () => {
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
-  assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  const moreApps = /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<>]+<\/a>/g;
+  assert.equal((html.match(moreApps)||[]).length,1);
+  assert.doesNotMatch(html.replace(moreApps,''), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
+});
+
+test('R042 plain-text byline and localized new-tab directory link', () => {
+  for (const file of ['index.html','offline.html']) {
+    const html = read(file);
+    assert.match(html, /<span class="release" dir="ltr"><small id="version"><\/small> <small class="byline">by TaiOne<\/small><\/span>/);
+    assert.match(html, /<footer>[\s\S]*?<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<>]+<\/a>\s*<\/footer>/);
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.moreApps.includes('TaiOne') && t.moreApps.includes('↗'), lang+' moreApps');
+    assert.ok(t.moreAppsLabel.includes('TaiOne') && t.moreAppsLabel!==t.moreApps, lang+' moreAppsLabel');
+  }
 });
 
 test('keyboard shortcuts trigger the download link', () => {
@@ -308,7 +322,11 @@ test('archive builder refuses networked, unlicensed or unsupported storage copie
   assert.throws(()=>fixedHTML(html,version,''));
   assert.throws(()=>fixedHTML(html+'localStorage.clear()',version,license));
   assert.throws(()=>fixedHTML(html+"indexedDB.open('outside')",version,license));
+  assert.throws(()=>fixedHTML(html+'<a href="https://example.org/">x</a>',version,license));
+  assert.throws(()=>fixedHTML(html+'<a id="moreApps" href="https://peterkuo.github.io/webApps/?x=1" target="_blank" rel="noopener noreferrer" data-text="moreApps">x</a>',version,license));
+  assert.throws(()=>fixedHTML(html.replace('</footer>','<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">dup</a></footer>'),version,license));
   const archive = fixedHTML(html,version,license);
   assert.ok(archive.includes("indexedDB.open('archive:countdown:"+version+":events', 1)"));
+  assert.ok(archive.includes('id="moreApps" href="https://peterkuo.github.io/webApps/"'));
   assert.ok(!archive.includes("'countdown.events'"));
 });

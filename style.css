@@ -34,7 +34,8 @@ header,.bottom {margin-inline:var(--side)}
 header {display:flex;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:12px;gap:2px}
 .heading {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;flex:1;min-width:0}
 h1 {font-size:clamp(21px,5.5vw,28px);line-height:1.22;letter-spacing:.02em;font-weight:650;overflow-wrap:anywhere}
-#version {font-size:12px;color:var(--quiet);font-weight:400}
+.release {font-size:12px;color:var(--quiet);font-weight:400;white-space:nowrap}
+.byline {color:#687067}
 #home,#help,.language {display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:#424e45}
 #home {font-size:14px;gap:6px;padding-inline:7px;font-weight:550}
 #home svg {width:18px;height:18px}

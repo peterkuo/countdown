@@ -25,7 +25,7 @@ el('textSize').onchange=({target})=>{
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
 let code, t, now = Timeline.today(), events = [], db, memory = false, loaded = false;
-let original, deleted, undoTimer, writing = false, midnight, channel;
+let original, deleted, undoTimer, writing = false, midnight, channel, lastRestore;
 const node = (tag, text, css) => {
   const out=document.createElement(tag);
   if (css) out.className=css;
@@ -56,7 +56,13 @@ function translate() {
   for(const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
   paper.setAttribute('aria-label',t.title);
   for(const n of document.querySelectorAll('[data-text]')) n.textContent=t[n.dataset.text];
-  for(const n of document.querySelectorAll('[data-message]')) n.textContent=t[n.dataset.message]||'';
+  el('moreApps')?.setAttribute('aria-label',t.moreAppsLabel);
+  for(const n of document.querySelectorAll('[data-message]')) {
+    const key=n.dataset.message;
+    n.textContent=key==='restored' && lastRestore
+      ? t.restored.replace('{n}',lastRestore[0]).replace('{s}',lastRestore[1])
+      : t[key]||'';
+  }
   render(loaded?'keep':'today');
 }
 language.onchange = () => {
@@ -75,6 +81,7 @@ language.onchange = () => {
 window.addEventListener('languagechange',()=>{if(!choice) translate()});
 el('help').onclick=()=>{
   show('result');
+  lastRestore=null;
   dialog.showModal();
   dialog.scrollTop=0;
 };
@@ -132,7 +139,7 @@ function render(target='keep') {
       when.dir='ltr';
       const [year,month,day]=event.date.split('-');
       if (year!==now.slice(0,4)) when.append(node('small',year));
-      when.append(code.startsWith('zh')?Number(month)+'/'+Number(day):dm.format(new Date(event.date+'T00:00Z')));
+      when.append(code.startsWith('zh')?Number(month)+'/'+Number(day):dm.format(new Date(event.date+'T00:00:00Z')));
       const name=node('bdi',event.name,'name');
       const value=node('span',undefined,'days');
       for(const part of dayLabel(days,relative)) value.append(part.type==='integer'?node('b',part.value):part.value);
@@ -305,8 +312,9 @@ el('file').onchange=async()=>{
     try {imported=Timeline.decode(await file.text())}
     catch {show('result','badFile');return}
     const added=await write({imported},'today');
+    lastRestore=[added,imported.length-added];
     show('result','restored');
-    el('result').textContent=t.restored.replace('{n}',added).replace('{s}',imported.length-added);
+    el('result').textContent=t.restored.replace('{n}',lastRestore[0]).replace('{s}',lastRestore[1]);
     el('result').scrollIntoView({block:'nearest'});
   } catch {show('result','storage')}
   finally {el('import').disabled=false}

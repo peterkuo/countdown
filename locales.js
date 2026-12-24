@@ -56,7 +56,9 @@ const messages = {
     "small": "Small",
     "medium": "Medium",
     "large": "Large",
-    "extraLarge": "Extra large"
+    "extraLarge": "Extra large",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsLabel": "More apps by TaiOne (opens in a new tab)"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -113,7 +115,9 @@ const messages = {
     "small": "小",
     "medium": "中",
     "large": "大",
-    "extraLarge": "特大"
+    "extraLarge": "特大",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -170,7 +174,9 @@ const messages = {
     "small": "小",
     "medium": "中",
     "large": "大",
-    "extraLarge": "特大"
+    "extraLarge": "特大",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页中打开）"
   },
   "ja": {
     "name": "日本語",
@@ -227,7 +233,9 @@ const messages = {
     "small": "小",
     "medium": "中",
     "large": "大",
-    "extraLarge": "特大"
+    "extraLarge": "特大",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開きます）"
   },
   "ko": {
     "name": "한국어",
@@ -284,7 +292,9 @@ const messages = {
     "small": "작게",
     "medium": "보통",
     "large": "크게",
-    "extraLarge": "아주 크게"
+    "extraLarge": "아주 크게",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭에서 열림)"
   },
   "es": {
     "name": "Español",
@@ -341,7 +351,9 @@ const messages = {
     "small": "Pequeño",
     "medium": "Mediano",
     "large": "Grande",
-    "extraLarge": "Muy grande"
+    "extraLarge": "Muy grande",
+    "moreApps": "Más apps de TaiOne ↗",
+    "moreAppsLabel": "Más apps de TaiOne (se abre en una pestaña nueva)"
   },
   "pt": {
     "name": "Português",
@@ -398,7 +410,9 @@ const messages = {
     "small": "Pequeno",
     "medium": "Médio",
     "large": "Grande",
-    "extraLarge": "Muito grande"
+    "extraLarge": "Muito grande",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "moreAppsLabel": "Mais apps de TaiOne (abre em uma nova aba)"
   },
   "fr": {
     "name": "Français",
@@ -455,7 +469,9 @@ const messages = {
     "small": "Petit",
     "medium": "Moyen",
     "large": "Grand",
-    "extraLarge": "Très grand"
+    "extraLarge": "Très grand",
+    "moreApps": "Plus d’applis par TaiOne ↗",
+    "moreAppsLabel": "Plus d’applis par TaiOne (s’ouvre dans un nouvel onglet)"
   },
   "de": {
     "name": "Deutsch",
@@ -512,7 +528,9 @@ const messages = {
     "small": "Klein",
     "medium": "Mittel",
     "large": "Groß",
-    "extraLarge": "Sehr groß"
+    "extraLarge": "Sehr groß",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "moreAppsLabel": "Weitere Apps von TaiOne (öffnet in neuem Tab)"
   },
   "it": {
     "name": "Italiano",
@@ -569,7 +587,9 @@ const messages = {
     "small": "Piccolo",
     "medium": "Medio",
     "large": "Grande",
-    "extraLarge": "Molto grande"
+    "extraLarge": "Molto grande",
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)"
   },
   "ru": {
     "name": "Русский",
@@ -626,7 +646,9 @@ const messages = {
     "small": "Мелкий",
     "medium": "Средний",
     "large": "Крупный",
-    "extraLarge": "Очень крупный"
+    "extraLarge": "Очень крупный",
+    "moreApps": "Другие приложения от TaiOne ↗",
+    "moreAppsLabel": "Другие приложения от TaiOne (откроется в новой вкладке)"
   },
   "tr": {
     "name": "Türkçe",
@@ -683,7 +705,9 @@ const messages = {
     "small": "Küçük",
     "medium": "Orta",
     "large": "Büyük",
-    "extraLarge": "Çok büyük"
+    "extraLarge": "Çok büyük",
+    "moreApps": "TaiOne’ın diğer uygulamaları ↗",
+    "moreAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)"
   },
   "ar": {
     "name": "العربية",
@@ -740,7 +764,9 @@ const messages = {
     "small": "صغير",
     "medium": "متوسط",
     "large": "كبير",
-    "extraLarge": "كبير جدًا"
+    "extraLarge": "كبير جدًا",
+    "moreApps": "المزيد من تطبيقات TaiOne ↗",
+    "moreAppsLabel": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)"
   },
   "hi": {
     "name": "हिन्दी",
@@ -797,7 +823,9 @@ const messages = {
     "small": "छोटा",
     "medium": "मध्यम",
     "large": "बड़ा",
-    "extraLarge": "बहुत बड़ा"
+    "extraLarge": "बहुत बड़ा",
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
   },
   "bn": {
     "name": "বাংলা",
@@ -854,7 +882,9 @@ const messages = {
     "small": "ছোট",
     "medium": "মাঝারি",
     "large": "বড়",
-    "extraLarge": "খুব বড়"
+    "extraLarge": "খুব বড়",
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -911,7 +941,9 @@ const messages = {
     "small": "Kecil",
     "medium": "Sedang",
     "large": "Besar",
-    "extraLarge": "Sangat besar"
+    "extraLarge": "Sangat besar",
+    "moreApps": "Aplikasi lain dari TaiOne ↗",
+    "moreAppsLabel": "Aplikasi lain dari TaiOne (dibuka di tab baru)"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -968,7 +1000,9 @@ const messages = {
     "small": "Nhỏ",
     "medium": "Vừa",
     "large": "Lớn",
-    "extraLarge": "Rất lớn"
+    "extraLarge": "Rất lớn",
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
+    "moreAppsLabel": "Ứng dụng khác của TaiOne (mở trong thẻ mới)"
   },
   "th": {
     "name": "ไทย",
@@ -1025,7 +1059,9 @@ const messages = {
     "small": "เล็ก",
     "medium": "กลาง",
     "large": "ใหญ่",
-    "extraLarge": "ใหญ่มาก"
+    "extraLarge": "ใหญ่มาก",
+    "moreApps": "ดูแอปอื่น ๆ จาก TaiOne ↗",
+    "moreAppsLabel": "ดูแอปอื่น ๆ จาก TaiOne (เปิดในแท็บใหม่)"
   }
 };
 

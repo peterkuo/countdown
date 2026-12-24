@@ -46,7 +46,8 @@ header,.bottom {margin-inline:var(--side)}
 header {display:flex;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:12px;gap:2px}
 .heading {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;flex:1;min-width:0}
 h1 {font-size:clamp(21px,5.5vw,28px);line-height:1.22;letter-spacing:.02em;font-weight:650;overflow-wrap:anywhere}
-#version {font-size:12px;color:var(--quiet);font-weight:400}
+.release {font-size:12px;color:var(--quiet);font-weight:400;white-space:nowrap}
+.byline {color:#687067}
 #home,#help,.language {display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:#424e45}
 #home {font-size:14px;gap:6px;padding-inline:7px;font-weight:550}
 #home svg {width:18px;height:18px}
@@ -173,7 +174,7 @@ pre {white-space:pre-wrap}
 <body>
   <main>
     <header>
-      <div class="heading"><h1 data-text="title">Days</h1><small id="version" dir="ltr"></small></div>
+      <div class="heading"><h1 data-text="title">Days</h1><span class="release" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span></div>
       <button id="home" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18M8 15h3"/></svg>
         <span id="calendar"></span>
@@ -243,6 +244,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
+      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
     </footer>
   </dialog>
   <dialog id="editor" aria-labelledby="editTitle">
@@ -264,7 +266,7 @@ SOFTWARE.</pre></details>
     </form>
   </dialog>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -325,7 +327,9 @@ const messages = {
     "small": "Small",
     "medium": "Medium",
     "large": "Large",
-    "extraLarge": "Extra large"
+    "extraLarge": "Extra large",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsLabel": "More apps by TaiOne (opens in a new tab)"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -382,7 +386,9 @@ const messages = {
     "small": "小",
     "medium": "中",
     "large": "大",
-    "extraLarge": "特大"
+    "extraLarge": "特大",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -439,7 +445,9 @@ const messages = {
     "small": "小",
     "medium": "中",
     "large": "大",
-    "extraLarge": "特大"
+    "extraLarge": "特大",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页中打开）"
   },
   "ja": {
     "name": "日本語",
@@ -496,7 +504,9 @@ const messages = {
     "small": "小",
     "medium": "中",
     "large": "大",
-    "extraLarge": "特大"
+    "extraLarge": "特大",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開きます）"
   },
   "ko": {
     "name": "한국어",
@@ -553,7 +563,9 @@ const messages = {
     "small": "작게",
     "medium": "보통",
     "large": "크게",
-    "extraLarge": "아주 크게"
+    "extraLarge": "아주 크게",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭에서 열림)"
   },
   "es": {
     "name": "Español",
@@ -610,7 +622,9 @@ const messages = {
     "small": "Pequeño",
     "medium": "Mediano",
     "large": "Grande",
-    "extraLarge": "Muy grande"
+    "extraLarge": "Muy grande",
+    "moreApps": "Más apps de TaiOne ↗",
+    "moreAppsLabel": "Más apps de TaiOne (se abre en una pestaña nueva)"
   },
   "pt": {
     "name": "Português",
@@ -667,7 +681,9 @@ const messages = {
     "small": "Pequeno",
     "medium": "Médio",
     "large": "Grande",
-    "extraLarge": "Muito grande"
+    "extraLarge": "Muito grande",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "moreAppsLabel": "Mais apps de TaiOne (abre em uma nova aba)"
   },
   "fr": {
     "name": "Français",
@@ -724,7 +740,9 @@ const messages = {
     "small": "Petit",
     "medium": "Moyen",
     "large": "Grand",
-    "extraLarge": "Très grand"
+    "extraLarge": "Très grand",
+    "moreApps": "Plus d’applis par TaiOne ↗",
+    "moreAppsLabel": "Plus d’applis par TaiOne (s’ouvre dans un nouvel onglet)"
   },
   "de": {
     "name": "Deutsch",
@@ -781,7 +799,9 @@ const messages = {
     "small": "Klein",
     "medium": "Mittel",
     "large": "Groß",
-    "extraLarge": "Sehr groß"
+    "extraLarge": "Sehr groß",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "moreAppsLabel": "Weitere Apps von TaiOne (öffnet in neuem Tab)"
   },
   "it": {
     "name": "Italiano",
@@ -838,7 +858,9 @@ const messages = {
     "small": "Piccolo",
     "medium": "Medio",
     "large": "Grande",
-    "extraLarge": "Molto grande"
+    "extraLarge": "Molto grande",
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)"
   },
   "ru": {
     "name": "Русский",
@@ -895,7 +917,9 @@ const messages = {
     "small": "Мелкий",
     "medium": "Средний",
     "large": "Крупный",
-    "extraLarge": "Очень крупный"
+    "extraLarge": "Очень крупный",
+    "moreApps": "Другие приложения от TaiOne ↗",
+    "moreAppsLabel": "Другие приложения от TaiOne (откроется в новой вкладке)"
   },
   "tr": {
     "name": "Türkçe",
@@ -952,7 +976,9 @@ const messages = {
     "small": "Küçük",
     "medium": "Orta",
     "large": "Büyük",
-    "extraLarge": "Çok büyük"
+    "extraLarge": "Çok büyük",
+    "moreApps": "TaiOne’ın diğer uygulamaları ↗",
+    "moreAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)"
   },
   "ar": {
     "name": "العربية",
@@ -1009,7 +1035,9 @@ const messages = {
     "small": "صغير",
     "medium": "متوسط",
     "large": "كبير",
-    "extraLarge": "كبير جدًا"
+    "extraLarge": "كبير جدًا",
+    "moreApps": "المزيد من تطبيقات TaiOne ↗",
+    "moreAppsLabel": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1066,7 +1094,9 @@ const messages = {
     "small": "छोटा",
     "medium": "मध्यम",
     "large": "बड़ा",
-    "extraLarge": "बहुत बड़ा"
+    "extraLarge": "बहुत बड़ा",
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
   },
   "bn": {
     "name": "বাংলা",
@@ -1123,7 +1153,9 @@ const messages = {
     "small": "ছোট",
     "medium": "মাঝারি",
     "large": "বড়",
-    "extraLarge": "খুব বড়"
+    "extraLarge": "খুব বড়",
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1180,7 +1212,9 @@ const messages = {
     "small": "Kecil",
     "medium": "Sedang",
     "large": "Besar",
-    "extraLarge": "Sangat besar"
+    "extraLarge": "Sangat besar",
+    "moreApps": "Aplikasi lain dari TaiOne ↗",
+    "moreAppsLabel": "Aplikasi lain dari TaiOne (dibuka di tab baru)"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1237,7 +1271,9 @@ const messages = {
     "small": "Nhỏ",
     "medium": "Vừa",
     "large": "Lớn",
-    "extraLarge": "Rất lớn"
+    "extraLarge": "Rất lớn",
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
+    "moreAppsLabel": "Ứng dụng khác của TaiOne (mở trong thẻ mới)"
   },
   "th": {
     "name": "ไทย",
@@ -1294,7 +1330,9 @@ const messages = {
     "small": "เล็ก",
     "medium": "กลาง",
     "large": "ใหญ่",
-    "extraLarge": "ใหญ่มาก"
+    "extraLarge": "ใหญ่มาก",
+    "moreApps": "ดูแอปอื่น ๆ จาก TaiOne ↗",
+    "moreAppsLabel": "ดูแอปอื่น ๆ จาก TaiOne (เปิดในแท็บใหม่)"
   }
 };
 
@@ -1446,7 +1484,7 @@ el('textSize').onchange=({target})=>{
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
 let code, t, now = Timeline.today(), events = [], db, memory = false, loaded = false;
-let original, deleted, undoTimer, writing = false, midnight, channel;
+let original, deleted, undoTimer, writing = false, midnight, channel, lastRestore;
 const node = (tag, text, css) => {
   const out=document.createElement(tag);
   if (css) out.className=css;
@@ -1477,7 +1515,13 @@ function translate() {
   for(const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
   paper.setAttribute('aria-label',t.title);
   for(const n of document.querySelectorAll('[data-text]')) n.textContent=t[n.dataset.text];
-  for(const n of document.querySelectorAll('[data-message]')) n.textContent=t[n.dataset.message]||'';
+  el('moreApps')?.setAttribute('aria-label',t.moreAppsLabel);
+  for(const n of document.querySelectorAll('[data-message]')) {
+    const key=n.dataset.message;
+    n.textContent=key==='restored' && lastRestore
+      ? t.restored.replace('{n}',lastRestore[0]).replace('{s}',lastRestore[1])
+      : t[key]||'';
+  }
   render(loaded?'keep':'today');
 }
 language.onchange = () => {
@@ -1496,6 +1540,7 @@ language.onchange = () => {
 window.addEventListener('languagechange',()=>{if(!choice) translate()});
 el('help').onclick=()=>{
   show('result');
+  lastRestore=null;
   dialog.showModal();
   dialog.scrollTop=0;
 };
@@ -1553,7 +1598,7 @@ function render(target='keep') {
       when.dir='ltr';
       const [year,month,day]=event.date.split('-');
       if (year!==now.slice(0,4)) when.append(node('small',year));
-      when.append(code.startsWith('zh')?Number(month)+'/'+Number(day):dm.format(new Date(event.date+'T00:00Z')));
+      when.append(code.startsWith('zh')?Number(month)+'/'+Number(day):dm.format(new Date(event.date+'T00:00:00Z')));
       const name=node('bdi',event.name,'name');
       const value=node('span',undefined,'days');
       for(const part of dayLabel(days,relative)) value.append(part.type==='integer'?node('b',part.value):part.value);
@@ -1726,8 +1771,9 @@ el('file').onchange=async()=>{
     try {imported=Timeline.decode(await file.text())}
     catch {show('result','badFile');return}
     const added=await write({imported},'today');
+    lastRestore=[added,imported.length-added];
     show('result','restored');
-    el('result').textContent=t.restored.replace('{n}',added).replace('{s}',imported.length-added);
+    el('result').textContent=t.restored.replace('{n}',lastRestore[0]).replace('{s}',lastRestore[1]);
     el('result').scrollIntoView({block:'nearest'});
   } catch {show('result','storage')}
   finally {el('import').disabled=false}

@@ -1,5 +1,19 @@
 # 日子 Days 交接
 
+## 2026-12-25 v003 規範檢查、R042 署名與修補
+
+- **現況**：使用者核准收尾、本機提交（Git）與推送發布（GH）。本輪完成以下項目並由 `node tools/prepare-preview.mjs` 編為 `v003`、重建 `offline.html`：
+  - **R042 署名與清單連結**：頂部 `#version` 與 `by TaiOne` 同列包在 `<span class="release" dir="ltr">`（純文字可選取、不可點擊、`#687067` 對比 4.82:1、不換行拆開）；「？」說明 `<footer>` 最底部新增 `#moreApps` 另開 `https://peterkuo.github.io/webApps/`（`target="_blank" rel="noopener noreferrer"`），補齊 18 語系 `moreApps` 與含另開分頁提示的 `moreAppsLabel`。
+  - **離線與封存白名單**：因 `webapp-kit` 提案 #2717（R045）仍為 `proposed`，先在本專案 `tools/history.mjs` 與 `tools/verify.mjs` 精準白名單單一 `#moreApps` 連結並維持阻擋其他 `href`/`src`、查詢參數及重複連結，補上 R042 與負面單元測試。
+  - **Bug 修補**：`app.js` 新增 `lastRestore` 避免 `auto` 語系匯入後遇 `languagechange` 把 `#result` 覆寫成原始 `{n}`／`{s}`；列表日期解析 `T00:00Z` 統一為 `T00:00:00Z`。
+  - **知識庫補齊**：新建三層結構 `docs/KNOWLEDGE.md`（41 行，≤ 120 行）。
+- **測試方式與結果**：
+  - 單元／規範測試：`node --test tools/verify.mjs tools/countdown.test.mjs` → **23/23 PASS**。
+  - 本機預覽：`node tools/preview.mjs`（預設 `http://127.0.0.1:4173/`）。
+  - 無頭瀏覽器驗收：以 Edge CDP（無需 `playwright`）針對本機 HTTP 與 `file://offline.html` 驗證 **21/21 PASS**（8 檔 JS 語法、0 重複 `id`、相對/離線路徑、0 `console.error`/`pageerror`/失敗請求、CRUD＋空值驗證＋刪除復原＋JSON 匯出＋`languagechange` 保留匯入筆數＋IndexedDB/`localStorage` 重整還原、`offline.html` 0 外部請求與重整還原、`1280x800`／`390x844`／`320x568` × `en`/`zh-TW`/`ar`/`de`/`ru` 共 15 組無水平溢位且主按鍵 ≥44px 可見）。
+- **已知限制**：iPhone/iPad Safari 與 Android Chrome 實機未測（觸控、軟鍵盤、分割視窗、頂端安全區、主畫面圖示名稱自 Countdown 更新為 Days／日子、持久儲存）；本機環境未安裝 `playwright`，尚未重跑 `tools/browser.cjs` 全 18 語系 × 11 尺寸；正式站 GoatCounter 後台與 Google 索引待查。
+- **下一步**：完成 `v003` 發布（自動封存 `v002`、推送 Pages、同步公開清單 `webApps` 與 Local 測試清單）並核對線上首頁與 `history/v002.html`；下一輪與使用者討論 R053 分享按鈕（建議放「？」頂端）、R034 說明重點粗體，並於 R045 核准後評估對齊範本白名單。
+
 ## 2026-12-22 v002 改名與發布
 
 - 批次 #459。英文改為 Days，繁簡中文均為「日子」。頁首、分頁、輔助標籤、安裝名稱、離線版及目錄名稱同步，其他 15 種語言保留原名。名稱初查見 RIGHTS.md。
