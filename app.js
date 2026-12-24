@@ -32,6 +32,16 @@ const node = (tag, text, css) => {
   if (text!==undefined) out.textContent=text;
   return out;
 };
+const setFormatted = (target, text) => {
+  if (!text || !text.includes('**')) { target.textContent = text || ''; return; }
+  const frag = document.createDocumentFragment();
+  text.split(/(\*\*[^*]+\*\*)/g).forEach(part => {
+    if (!part) return;
+    if (part.startsWith('**') && part.endsWith('**')) frag.append(node('strong', part.slice(2, -2)));
+    else frag.append(part);
+  });
+  target.replaceChildren(frag);
+};
 const show = (id, key) => {
   const out=el(id);
   out.hidden=!key;
@@ -55,7 +65,7 @@ function translate() {
   language.value=choice||'auto';
   for(const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
   paper.setAttribute('aria-label',t.title);
-  for(const n of document.querySelectorAll('[data-text]')) n.textContent=t[n.dataset.text];
+  for(const n of document.querySelectorAll('[data-text]')) setFormatted(n,t[n.dataset.text]);
   el('moreApps')?.setAttribute('aria-label',t.moreAppsLabel);
   for(const n of document.querySelectorAll('[data-message]')) {
     const key=n.dataset.message;
@@ -81,9 +91,30 @@ language.onchange = () => {
 window.addEventListener('languagechange',()=>{if(!choice) translate()});
 el('help').onclick=()=>{
   show('result');
+  show('shareStatus');
   lastRestore=null;
   dialog.showModal();
   dialog.scrollTop=0;
+};
+el('share').onclick=async()=>{
+  const shareUrl='https://peterkuo.github.io/countdown/'+(choice?'?lang='+encodeURIComponent(choice):'');
+  if (navigator.share) {
+    try {
+      await navigator.share({title:t.title,url:shareUrl});
+      return;
+    } catch (err) {
+      if (err?.name==='AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    show('shareStatus','shareCopied');
+  } catch {
+    const out=el('shareStatus');
+    out.hidden=false;
+    out.dataset.message='';
+    out.textContent=shareUrl;
+  }
 };
 
 function center() {

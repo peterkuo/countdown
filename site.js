@@ -10,8 +10,16 @@ function canApplyUpdate() {
   return !document.getElementById('editor').open && document.getElementById('snack').hidden && !document.getElementById('import').disabled;
 }
 
-const installedMode = navigator.standalone === true ||
-  matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches;
+const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||
+  new URLSearchParams(location.search).get('from') === 'webApps';
+if (fromWebApps && location.protocol !== 'file:' && typeof history !== 'undefined') {
+  const cleanUrl = new URL(location.href);
+  cleanUrl.searchParams.delete('from');
+  cleanUrl.searchParams.delete('__launch');
+  history.replaceState(history.state, '', cleanUrl.href);
+}
+const installedMode = !fromWebApps && (navigator.standalone === true ||
+  matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const button = document.getElementById('update');
   const status = document.getElementById('updateStatus');
@@ -32,7 +40,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const hint = document.querySelector('[data-text="browserUpdates"]');
   if (installedMode && hint) {
     hint.dataset.text = 'updates';
-    hint.textContent = messages[document.documentElement.lang].updates;
+    if (typeof setFormatted === 'function') setFormatted(hint, messages[document.documentElement.lang].updates);
+    else hint.textContent = messages[document.documentElement.lang].updates;
   }
   button.hidden = !installedMode;
   button.onclick = async () => {

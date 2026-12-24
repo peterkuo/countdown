@@ -44,6 +44,61 @@ test('one portable file with same version and full license', () => {
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
 });
 
+test('R053 top-of-help share button and R034 bold emphasis in all 18 languages', () => {
+  for (const file of ['index.html','offline.html']) {
+    const html = read(file);
+    assert.doesNotMatch(html, /<main\b[\s\S]*?id="share"[\s\S]*?<\/main>/);
+    assert.match(html, /<dialog id="info"[\s\S]*?id="share"[\s\S]*?id="textSize"/);
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.share?.trim() && t.shareCopied?.trim(), lang+' share');
+    for (const key of ['updates','downloadHelp','fixedVersion','local','installApple','installAndroid']) {
+      const val = t[key];
+      assert.match(val, /\*\*[^*]+\*\*/, lang+' '+key+' bold');
+      assert.ok(!val.startsWith('**') || !val.endsWith('**'), lang+' '+key+' not whole paragraph');
+    }
+  }
+});
+
+test('R037 from=webApps overrides installed mode and keeps manual cache untouched', async () => {
+  const scope='https://example.org/app/';
+  const events={}, state={manual:1,browser:1};
+  let online=2;
+  const version = n => new Response("const RELEASE = 'v00" + n + "';");
+  const mode = key => key.split(':').at(-1);
+  const caches = {
+    open: async key=>({
+      match:async()=>version(state[mode(key)]),
+      addAll:async()=>{state[mode(key)]=online;}
+    }),
+    match:async(file,{cacheName})=>new Response('<head></head><script src="./app.js"></script>'+state[mode(cacheName)])
+  };
+  const self={registration:{scope},addEventListener(k,fn){events[k]=fn;}};
+  runInNewContext(read('sw.js'),{self,caches,Request:class {}, Response,URL,setTimeout,clearTimeout,
+    fetch:async()=>version(online)});
+  let result;
+  events.fetch({request:{url:scope+'?from=webApps&lang=zh-TW',mode:'navigate',method:'GET'},respondWith(p){result=p;}});
+  const body = await (await result).text();
+  assert.match(body, /__assets=browser.*2$/);
+  assert.match(body, /__fromWebApps=true/);
+  assert.deepEqual(state,{manual:1,browser:2});
+
+  const replaced = [];
+  const hint = {dataset:{text:'browserUpdates'}};
+  const elements = {update:{hidden:true}, updateStatus:{dataset:{}}, editor:{open:false}, snack:{hidden:true}, import:{disabled:false}};
+  const document = {documentElement:{lang:'en'}, visibilityState:'visible',
+    getElementById:id => elements[id], querySelector:q => q==='[data-text="browserUpdates"]' ? hint : null};
+  const active = {postMessage(){}};
+  const navigator = {standalone:true,serviceWorker:{controller:active,register:async () => ({}), ready:Promise.resolve({active})}};
+  runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v004',
+    URL, URLSearchParams, history:{state:null,replaceState(_,__,u){replaced.push(u);}},
+    location:{protocol:'https:', href:'https://example.org/app/?from=webApps&lang=zh-TW', search:'?from=webApps&lang=zh-TW'},
+    matchMedia:()=>({matches:true})});
+  assert.equal(elements.update.hidden, true);
+  assert.equal(hint.dataset.text, 'browserUpdates');
+  assert.equal(replaced[0], 'https://example.org/app/?lang=zh-TW');
+});
+
 test('R042 plain-text byline and localized new-tab directory link', () => {
   for (const file of ['index.html','offline.html']) {
     const html = read(file);

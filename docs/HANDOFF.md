@@ -1,5 +1,14 @@
 # 日子 Days 交接
 
+## 2026-12-25 v004 R053 分享鈕、R034 說明重點粗體與 R037 清單入口
+
+- **現況**：使用者授權開工、Git 提交與 GH 發布。由 `node tools/prepare-preview.mjs` 編為 `v004` 並重建 `offline.html`：
+  - **R053 分享按鈕**：歸類第二類（純個人本機日期清單、無可分享參數），於「？」說明頁最頂端（字級設定上方）加入顯眼分享按鈕 `#share`（不增主頁按鈕），優先使用 `navigator.share`（取消靜默不報錯），備援複製純淨公開網址 `https://peterkuo.github.io/countdown/`（僅在手動選語言時帶 `?lang=`，不含任何個人事件），補齊 18 語系 `share`/`shareCopied`。
+  - **R034 說明重點粗體**：在 `app.js` 新增零 `innerHTML` 的安全 DOM 粗體解析 `setFormatted()`，並為 18 語系 `updates`、`downloadHelp`、`fixedVersion`、`local`、`installApple`、`installAndroid` 加上精準重點粗體。
+  - **R037 清單入口優先**：`sw.js` 與 `site.js` 辨識 `from=webApps`，強制走 `browser` 快取自動查版、不觸動 `manual` 安裝快取、隱藏手動更新鈕，並於載入後移除 `from`/`__launch` 參數。
+- **測試結果**：`node --test tools/verify.mjs tools/countdown.test.mjs` **25/25 PASS**（含 R053 頂端分享鈕與 18 語系、R034 18 語系重點粗體、R037 `from=webApps` 快取隔離與參數清除）；另以 Node VM 實測 `setFormatted()` 無殘留 `**`、`#share` 原生分享／取消／剪貼簿備援、8 檔 JS 語法與 0 重複 `id` 全數 PASS（本輪系統多任務併發致 Edge CDP 啟動逾時，實機與瀏覽器視覺待補測）。
+- **下一步**：提交並推送 `v004` 至 GitHub（自動封存 `v003`）；若本機連往 `peterkuo.github.io:443` 仍逾時，待連線恢復後執行 `node tools/publish-app.mjs countdown --sync` 同步公開目錄 `webApps` 與 Local 測試清單；iOS／Android 實機持續待測。
+
 ## 2026-12-25 v003 規範檢查、R042 署名與修補
 
 - **現況**：使用者核准收尾、本機提交（Git）與推送發布（GH）。本輪完成以下項目並由 `node tools/prepare-preview.mjs` 編為 `v003`、重建 `offline.html`：
