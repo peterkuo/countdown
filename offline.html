@@ -13,14 +13,21 @@
 * { box-sizing:border-box }
 :root {
   color-scheme:light;
-  --paper:#faf8f2;
+  --bg:#faf8f2;
+  --surface:#fffef9;
   --ink:#28332e;
+  --accent:#33463d;
+  --accent-hover:#24372e;
+  --line:#dcdcd2;
+  --radius:12px;
+  --tap-min:44px;
+  --paper:var(--bg);
   --quiet:#626961;
-  --rule:#dcdcd2;
+  --rule:var(--line);
   --top-gap:40px;
   --side:clamp(18px,5vw,40px);
   font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
-  background:var(--paper);
+  background:var(--bg);
   color:var(--ink);
   font-variant-numeric:tabular-nums;
   -webkit-text-size-adjust:100%;
@@ -29,10 +36,10 @@ body,h1,h2,h3,p {margin:0}
 body {overflow:hidden;-webkit-tap-highlight-color:transparent}
 button,select,input {font:inherit;color:inherit}
 button,a,select,summary,input[type=checkbox] {cursor:pointer;touch-action:manipulation}
-button {border:0;background:none;min-height:44px;padding:0;border-radius:8px}
-button:active {background-color:#27332e0c}
-button:disabled {opacity:.55}
-:focus-visible,.language:focus-within {outline:2px solid #647b70;outline-offset:-2px}
+button {border:0;background:none;min-height:var(--tap-min);padding:0;border-radius:8px;transition:background-color .15s ease,transform .1s ease}
+button:active {background-color:#27332e0f}
+button:disabled {opacity:.55;cursor:not-allowed}
+:focus-visible,.language:focus-within {outline:2px solid #4e6b5e;outline-offset:-2px}
 a {color:inherit;text-underline-offset:.22em}
 svg {width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden],#update[hidden] {display:none!important}
@@ -43,19 +50,24 @@ main {
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;
 }
 header,.bottom {margin-inline:var(--side)}
-header {display:flex;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:12px;gap:2px}
+header {display:flex;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;gap:2px}
 .heading {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;flex:1;min-width:0}
 h1 {font-size:clamp(21px,5.5vw,28px);line-height:1.22;letter-spacing:.02em;font-weight:650;overflow-wrap:anywhere}
 .release {font-size:12px;color:var(--quiet);font-weight:400;white-space:nowrap}
 .byline {color:#687067}
-#home,#help,.language {display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:#424e45}
-#home {font-size:14px;gap:6px;padding-inline:7px;font-weight:550}
+#home,#help,.language {display:flex;align-items:center;justify-content:center;min-width:var(--tap-min);min-height:var(--tap-min);color:#424e45;border-radius:10px}
+#home {font-size:14px;gap:6px;padding-inline:8px;font-weight:550}
 #home svg {width:18px;height:18px}
-#help {min-width:44px}
-#help span {border:1.6px solid;border-radius:50%;width:19px;height:19px;display:grid;place-items:center;font:600 13px/1 system-ui}
-.language {position:relative;border-radius:8px}
+#help {min-width:var(--tap-min)}
+#help span {border:1.6px solid;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font:600 13px/1 system-ui}
+.language {position:relative;transition:background-color .15s ease}
 #language {position:absolute;inset:0;width:100%;height:100%;opacity:0}
-#paper {overflow:auto;position:relative;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:thin;scrollbar-color:#d7d7cd transparent;scroll-padding-block:10px}
+#paper {
+  overflow:auto;position:relative;overscroll-behavior:contain;overflow-anchor:none;
+  scrollbar-width:thin;scrollbar-color:#d7d7cd transparent;scroll-padding-block:16px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 16px,#000 calc(100% - 16px),transparent);
+  mask-image:linear-gradient(to bottom,transparent,#000 16px,#000 calc(100% - 16px),transparent);
+}
 #paper[data-size="s"],.sizes [value="s"] + span {--size:17;--number:21}
 #paper[data-size="m"],.sizes [value="m"] + span {--size:20;--number:25}
 #paper[data-size="l"],.sizes [value="l"] + span {--size:23;--number:29}
@@ -67,17 +79,21 @@ h1 {font-size:clamp(21px,5.5vw,28px);line-height:1.22;letter-spacing:.02em;font-
   --dot:calc(9px * var(--scale));
   padding-inline:var(--side);display:flex;flex-direction:column;
 }
-.today {display:flex;gap:14px;align-items:center;min-height:calc(44px * var(--scale));font-weight:600;font-size:var(--secondary);letter-spacing:.035em;color:#495b50;text-align:center}
+.today {display:flex;gap:14px;align-items:center;min-height:calc(44px * var(--scale));font-weight:600;font-size:var(--secondary);letter-spacing:.035em;color:#415449;text-align:center}
 .today time {white-space:pre-wrap;overflow-wrap:anywhere}
-.today::before,.today::after {content:"";flex:1;height:1px;background:#92a096}
-.entry {width:100%;display:grid;grid-template:var(--layout,"dot date title days" auto / var(--dot) 2.65em minmax(0,1fr) auto);
-  column-gap:clamp(7px,2.2vw,18px);row-gap:2px;min-height:calc(50px * var(--scale));align-items:center;text-align:start;padding:.47em 0}
+.today::before,.today::after {content:"";flex:1;height:1px;background:#8d9c92}
+.entry {
+  width:calc(100% + 16px);margin-inline:-8px;padding:.47em 8px;border-radius:10px;
+  display:grid;grid-template:var(--layout,"dot date title days" auto / var(--dot) 2.65em minmax(0,1fr) auto);
+  column-gap:clamp(7px,2.2vw,18px);row-gap:2px;min-height:calc(50px * var(--scale));align-items:center;text-align:start;
+}
+.entry:active {background-color:#27332e12}
 .dot {grid-area:dot}
 .entry time {grid-area:date}
 .name {grid-area:title}
 .days {grid-area:days}
 .dot,.mark input {border-radius:50%}
-.dot.on {width:var(--dot);height:var(--dot);background:#b53e30}
+.dot.on {width:var(--dot);height:var(--dot);background:#b53e30;box-shadow:0 0 0 3px #b53e301c}
 .entry time {font-size:var(--secondary);color:var(--quiet);line-height:1.35;unicode-bidi:isolate}
 .entry time small {display:block;font-size:.79em}
 .name {font-weight:520;overflow-wrap:anywhere;text-align:match-parent;line-height:1.38}
@@ -85,45 +101,78 @@ h1 {font-size:clamp(21px,5.5vw,28px);line-height:1.22;letter-spacing:.02em;font-
 .days b {font-size:calc(var(--number) * 1px);line-height:1;font-weight:560;letter-spacing:-.02em}
 .past,.past .name {color:var(--quiet);font-weight:400}
 .empty {font-size:calc(15px * var(--scale));color:var(--quiet);text-align:center;margin:1.3em auto;max-width:26em;text-wrap:balance}
-.bottom {position:relative;display:flex;justify-content:center;align-items:center;flex-direction:column;border-top:1px solid var(--rule);padding:16px 0 20px}
-.solid {background:#33463d;color:#fffefa;font-weight:550;padding:0 18px}
-.solid:active {background:#24372e}
-#add {display:flex;gap:9px;align-items:center;justify-content:center;border-radius:28px;min-height:52px;min-width:min(100%,210px);padding:10px 26px;font-size:17px}
+.bottom {position:relative;display:flex;justify-content:center;align-items:center;flex-direction:column;border-top:1px solid var(--line);padding:16px 0 20px}
+.solid {background:var(--accent);color:var(--surface);font-weight:550;padding:0 18px}
+.solid:active {background:var(--accent-hover);transform:scale(.985)}
+#add {
+  display:flex;gap:9px;align-items:center;justify-content:center;border-radius:999px;
+  min-height:52px;min-width:min(100%,216px);padding:10px 26px;font-size:17px;
+  box-shadow:0 6px 18px #28332e24,0 1px 2px #28332e18;
+  transition:background-color .15s ease,transform .12s ease,box-shadow .15s ease;
+}
+#add:active {transform:translateY(1px) scale(.985);box-shadow:0 2px 8px #28332e1f}
 #add svg {width:21px}
-#snack {position:absolute;bottom:calc(100% + 8px);background:var(--ink);color:white;padding:2px 9px 2px 18px;border-radius:12px;box-shadow:0 5px 14px #18201b18}
-#undo {text-decoration:underline;text-underline-offset:4px;margin-inline-start:14px;padding-inline:9px}
-#warning,#problem,#result {font-size:14px;color:#5d461e;background:#f6ecce;padding:8px 12px;border-radius:8px;margin-bottom:10px}
-dialog {width:min(92%,500px);border:1px solid #dde0d9;max-height:86vh;max-height:86dvh;background:var(--paper);color:inherit;border-radius:20px;box-shadow:0 20px 60px #17221b26;padding:0 22px 22px;overscroll-behavior:contain;overflow:auto;overflow-wrap:anywhere}
-dialog::backdrop {background:#222b2659}
-.bar {position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:13px 0;background:var(--paper);border-bottom:1px solid var(--rule);z-index:1}
+#snack {
+  position:absolute;bottom:calc(100% + 10px);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  max-width:calc(100vw - 32px);white-space:nowrap;
+  background:var(--ink);color:#fffefa;padding:3px 10px 3px 18px;border-radius:999px;
+  box-shadow:0 10px 26px #18201b24;font-size:15px;
+}
+#undo {text-decoration:underline;text-underline-offset:4px;min-width:var(--tap-min);min-height:var(--tap-min);padding-inline:10px;font-weight:600;color:#fffefa}
+#warning,#problem,#result {font-size:14px;color:#5d461e;background:#f6ecce;padding:9px 13px;border-radius:10px;margin-bottom:10px;line-height:1.45}
+dialog {
+  width:min(92%,500px);border:1px solid #dde0d9;max-height:86vh;max-height:86dvh;
+  background:var(--bg);color:inherit;border-radius:20px;box-shadow:0 20px 60px #17221b26;
+  padding:0 22px 22px;overscroll-behavior:contain;overflow:auto;overflow-wrap:anywhere;
+}
+dialog[open] {animation:sheet-in .18s ease-out}
+dialog::backdrop {background:#222b2659;backdrop-filter:blur(2px)}
+@keyframes sheet-in {
+  from {opacity:0;transform:translateY(8px)}
+  to {opacity:1;transform:translateY(0)}
+}
+.bar {position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:13px 0;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
 h2 {font-size:19px;line-height:1.3}
-#close {font-size:26px;min-width:44px;margin-inline-end:-10px}
+#close {font-size:26px;min-width:var(--tap-min);min-height:var(--tap-min);margin-inline-end:-10px}
 .share-box {margin:16px 0 4px}
-#share {width:100%;border-radius:12px;min-height:46px;padding:10px 16px;gap:8px;border:0;background:#33463d;color:#fffefa}
-#share:active {background:#24372e}
+#share {width:100%;border-radius:var(--radius);min-height:46px;padding:10px 16px;gap:8px;border:0;background:var(--accent);color:var(--surface)}
+#share:active {background:var(--accent-hover);transform:scale(.985)}
 #share svg {width:18px;height:18px}
-#shareStatus {margin:8px 0 0;font-size:14px;color:#33463d;text-align:center}
+#shareStatus {margin:8px 0 0;font-size:13px;color:var(--accent);text-align:center;user-select:all;word-break:break-all}
+.toast {
+  position:fixed;left:50%;bottom:max(22px,calc(env(safe-area-inset-bottom, 0px) + 18px));
+  z-index:2000;max-width:calc(100vw - 32px);padding:10px 18px;border-radius:999px;
+  background:var(--ink);color:var(--surface);font-size:14px;font-weight:550;line-height:1.35;
+  text-align:center;box-shadow:0 10px 28px #18201b30;pointer-events:none;
+  opacity:0;transform:translate(-50%,8px);transition:opacity .2s ease,transform .2s ease;
+}
+.toast.show {opacity:1;transform:translate(-50%,0)}
 #textSize {margin:18px 0 16px;border:0;padding:0;min-width:0}
 #textSize legend {padding:0;margin-bottom:9px;font-weight:600}
-.sizes {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sizes {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .sizes label {position:relative;display:grid;cursor:pointer}
 .sizes input {position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.sizes input + span {display:grid;grid-template-rows:34px 1fr;justify-items:center;text-align:center;
-  border:1px solid #c3c9bf;border-radius:10px;padding:6px 3px 8px;font-size:14px;line-height:1.3}
+.sizes input + span {
+  display:grid;grid-template-rows:34px 1fr;justify-items:center;text-align:center;min-height:var(--tap-min);
+  border:1px solid #c3c9bf;border-radius:10px;padding:6px 3px 8px;font-size:14px;line-height:1.3;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+}
 .sizes b {font-weight:550;font-size:calc(1px * var(--size));align-self:baseline}
-.sizes input:checked + span {background:#33463d;color:white;border-color:#33463d}
-.sizes input:focus-visible + span {outline:2px solid #647b70;outline-offset:2px}
+.sizes input:checked + span {background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.sizes input:focus-visible + span {outline:2px solid #4e6b5e;outline-offset:2px}
 @media(max-width:480px) {
   html:not(:lang(zh),:lang(ja),:lang(ko)) .sizes {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 #info p {margin:12px 0 19px;color:#535c56;line-height:1.65}
 #info p strong {color:var(--ink);font-weight:650}
-#info a,#info summary,#info button:not(#close) {font-weight:600;display:flex;align-items:center;min-height:44px;gap:5px;flex-wrap:wrap}
+#info a,#info summary,#info button:not(#close) {font-weight:600;display:flex;align-items:center;min-height:var(--tap-min);gap:5px;flex-wrap:wrap}
 #info summary {display:list-item;padding-block:10px}
-#info details,footer {border-top:1px solid var(--rule);padding-block:12px}
+#info details,footer {border-top:1px solid var(--line);padding-block:12px}
 #info h3 {font-size:16px;margin-top:12px}
 #info footer {font-size:14px}
-#info button:not(#close):not(#share),#offline,#pastVersions a {border-radius:10px;border:1px solid #c3c9bf;padding:9px 13px;justify-content:center;text-decoration:none}
+#info button:not(#close):not(#share),#offline,#pastVersions a {border-radius:10px;border:1px solid #c3c9bf;padding:9px 13px;justify-content:center;text-decoration:none;background:var(--surface)}
+#info button:not(#close):not(#share):active,#offline:active,#pastVersions a:active {background:#27332e0c}
 .backup {display:flex;gap:9px;flex-wrap:wrap}
 .backup button {flex:1 1 42%}
 #offline small {font-weight:400}
@@ -131,26 +180,39 @@ h2 {font-size:19px;line-height:1.3}
 #pastVersions {list-style:none;padding:0}
 #pastVersions li {display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-block:14px}
 #pastVersions li div {flex:1;min-width:92px}
-#pastVersions time {display:block;font-size:14px}
+#pastVersions li span {display:flex;gap:8px;flex-wrap:wrap}
+#pastVersions time {display:block;font-size:14px;color:var(--quiet)}
 pre {white-space:pre-wrap}
 #editor {max-height:calc(var(--vh,100dvh) - 16px);margin:auto;top:var(--top,0px);bottom:calc(100dvh - var(--vh,100dvh) - var(--top,0px));scroll-padding-top:80px}
 #editor .bar button {min-width:56px;max-width:34%;overflow-wrap:anywhere}
 #editor h2 {text-align:center;font-size:17px}
-#save {border-radius:26px}
+#save {border-radius:999px;padding-inline:18px}
 #cancel {text-align:start}
 .mark {display:flex;align-items:center;min-height:56px;gap:12px;cursor:pointer;margin-top:6px}
-.mark input {appearance:none;border:1.5px solid #858981;width:20px;height:20px;margin:0}
-.mark input:checked {border:0;background:#b53e30;box-shadow:inset 0 0 0 3px var(--paper);outline:1px solid #b53e30;outline-offset:-1px}
+.mark input {appearance:none;border:1.5px solid #858981;width:22px;height:22px;margin:0;transition:background-color .15s ease,border-color .15s ease}
+.mark input:checked {border:0;background:#b53e30;box-shadow:inset 0 0 0 3px var(--bg);outline:1px solid #b53e30;outline-offset:-1px}
 .field {display:block;margin:6px 0 18px;font-size:14px;color:var(--quiet)}
-.field input {display:block;appearance:none;width:100%;min-width:0;min-height:48px;border:1px solid #c5c8be;border-radius:9px;background:#fffef9;color:var(--ink);margin-top:6px;padding:9px 12px;font-size:17px}
+.field input {display:block;appearance:none;width:100%;min-width:0;min-height:48px;border:1px solid #c5c8be;border-radius:10px;background:var(--surface);color:var(--ink);margin-top:6px;padding:9px 12px;font-size:17px}
 .field input::-webkit-date-and-time-value {text-align:start}
-#remove {color:#655039;margin-top:5px;width:100%;border-top:1px solid var(--rule);border-radius:0;padding-top:12px}
+#remove {color:#655039;margin-top:5px;width:100%;border-top:1px solid var(--line);border-radius:0;padding-top:12px}
+#fatal {
+  position:fixed;inset:auto 16px max(16px,env(safe-area-inset-bottom, 0px));
+  z-index:3000;max-width:520px;margin:auto;padding:12px 14px;
+  border:1px solid #d2b678;border-radius:var(--radius);
+  background:#f6ecce;color:#4f3a15;box-shadow:0 12px 30px #18201b24;
+  display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.45;
+}
+.fatal-actions {display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.fatal-actions button {min-height:var(--tap-min);padding:8px 14px;border-radius:10px;border:1px solid #b59d67;font-weight:600}
+.fatal-actions button.solid {background:var(--accent);color:var(--surface);border-color:var(--accent)}
 @media(hover:hover) {
-  .entry:hover,#home:hover,.language:hover,#help:hover {background:#3646380a}
-  .solid:hover {background:#24372e}
+  .entry:hover,#home:hover,.language:hover,#help:hover {background:#3646380b}
+  .solid:hover {background:var(--accent-hover)}
+  #add:hover {box-shadow:0 8px 22px #28332e2e,0 2px 4px #28332e1a}
+  #info button:not(#close):not(#share):hover,#offline:hover,#pastVersions a:hover {border-color:#939d90}
 }
 @media(max-width:600px) {
-  #editor {width:100%;border-radius:22px 22px 0 0;margin: auto auto 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  #editor {width:100%;border-radius:22px 22px 0 0;margin:auto auto 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 }
 /* Leave room for a long name next to a four-digit count on narrow phones. */
 @media(max-width:432px) {
@@ -168,12 +230,20 @@ pre {white-space:pre-wrap}
   :root {--top-gap:28px}
   header {padding-bottom:3px}
   .bottom {padding:5px 0}
-  #add {min-height:44px;padding-block:5px}
+  #add {min-height:var(--tap-min);padding-block:5px}
   #editor .bar {position:static;padding-block:4px}
   #editor {scroll-padding-top:0}
 }
 @media(min-width:700px) and (min-height:650px) {
   .bottom {padding:22px 0 28px}
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
@@ -216,6 +286,7 @@ pre {white-space:pre-wrap}
       </button>
       <p id="shareStatus" role="status" hidden></p>
     </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
     <fieldset id="textSize">
       <legend data-text="textSize">Text size</legend>
       <div class="sizes">
@@ -278,8 +349,15 @@ SOFTWARE.</pre></details>
       <button type="button" data-text="remove" id="remove">Delete</button>
     </form>
   </dialog>
+  <div id="fatal" role="alert" hidden>
+    <p id="fatalText" data-text="errorNotice">Something went wrong. Reload or reset preferences (your events are kept).</p>
+    <div class="fatal-actions">
+      <button id="resetPrefs" type="button" data-text="resetSettings">Reset settings</button>
+      <button id="reloadApp" type="button" class="solid" data-text="reload">Reload</button>
+    </div>
+  </div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -344,7 +422,10 @@ const messages = {
     "moreApps": "More apps by TaiOne ↗",
     "moreAppsLabel": "More apps by TaiOne (opens in a new tab)",
     "share": "Share this app",
-    "shareCopied": "Link copied"
+    "shareCopied": "Link copied",
+    "errorNotice": "Something went wrong. Reload or reset preferences (your events are kept).",
+    "resetSettings": "Reset settings",
+    "reload": "Reload"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -405,7 +486,10 @@ const messages = {
     "moreApps": "查看 TaiOne 的其他應用程式 ↗",
     "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
     "share": "分享這個工具",
-    "shareCopied": "已複製連結"
+    "shareCopied": "已複製連結",
+    "errorNotice": "發生未預期的錯誤，可重新載入或重設偏好設定（不會刪除事件）。",
+    "resetSettings": "重設設定",
+    "reload": "重新載入"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -466,7 +550,10 @@ const messages = {
     "moreApps": "查看 TaiOne 的其他应用 ↗",
     "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页中打开）",
     "share": "分享这个工具",
-    "shareCopied": "已复制链接"
+    "shareCopied": "已复制链接",
+    "errorNotice": "发生未预期的错误，可重新加载或重置偏好设置（不会删除事件）。",
+    "resetSettings": "重置设置",
+    "reload": "重新加载"
   },
   "ja": {
     "name": "日本語",
@@ -527,7 +614,10 @@ const messages = {
     "moreApps": "TaiOne の他のアプリを見る ↗",
     "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開きます）",
     "share": "このアプリを共有",
-    "shareCopied": "リンクをコピーしました"
+    "shareCopied": "リンクをコピーしました",
+    "errorNotice": "予期しないエラーが発生しました。再読み込みするか設定をリセットしてください（予定は保持されます）。",
+    "resetSettings": "設定をリセット",
+    "reload": "再読み込み"
   },
   "ko": {
     "name": "한국어",
@@ -588,7 +678,10 @@ const messages = {
     "moreApps": "TaiOne의 다른 앱 보기 ↗",
     "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭에서 열림)",
     "share": "이 앱 공유하기",
-    "shareCopied": "링크가 복사되었습니다"
+    "shareCopied": "링크가 복사되었습니다",
+    "errorNotice": "예기치 않은 오류가 발생했습니다. 새로 고침하거나 설정을 초기화하세요(일정은 유지됩니다).",
+    "resetSettings": "설정 초기화",
+    "reload": "새로 고침"
   },
   "es": {
     "name": "Español",
@@ -649,7 +742,10 @@ const messages = {
     "moreApps": "Más apps de TaiOne ↗",
     "moreAppsLabel": "Más apps de TaiOne (se abre en una pestaña nueva)",
     "share": "Compartir esta app",
-    "shareCopied": "Enlace copiado"
+    "shareCopied": "Enlace copiado",
+    "errorNotice": "Algo salió mal. Recarga o restablece las preferencias (tus eventos se conservan).",
+    "resetSettings": "Restablecer ajustes",
+    "reload": "Recargar"
   },
   "pt": {
     "name": "Português",
@@ -710,7 +806,10 @@ const messages = {
     "moreApps": "Mais apps de TaiOne ↗",
     "moreAppsLabel": "Mais apps de TaiOne (abre em uma nova aba)",
     "share": "Compartilhar este app",
-    "shareCopied": "Link copiado"
+    "shareCopied": "Link copiado",
+    "errorNotice": "Algo deu errado. Recarregue ou redefina as preferências (seus eventos são mantidos).",
+    "resetSettings": "Redefinir ajustes",
+    "reload": "Recarregar"
   },
   "fr": {
     "name": "Français",
@@ -771,7 +870,10 @@ const messages = {
     "moreApps": "Plus d’applis par TaiOne ↗",
     "moreAppsLabel": "Plus d’applis par TaiOne (s’ouvre dans un nouvel onglet)",
     "share": "Partager cette appli",
-    "shareCopied": "Lien copié"
+    "shareCopied": "Lien copié",
+    "errorNotice": "Une erreur est survenue. Rechargez ou réinitialisez les préférences (vos événements sont conservés).",
+    "resetSettings": "Réinitialiser",
+    "reload": "Recharger"
   },
   "de": {
     "name": "Deutsch",
@@ -832,7 +934,10 @@ const messages = {
     "moreApps": "Weitere Apps von TaiOne ↗",
     "moreAppsLabel": "Weitere Apps von TaiOne (öffnet in neuem Tab)",
     "share": "Diese App teilen",
-    "shareCopied": "Link kopiert"
+    "shareCopied": "Link kopiert",
+    "errorNotice": "Etwas ist schiefgelaufen. Lade neu oder setze die Einstellungen zurück (Ereignisse bleiben erhalten).",
+    "resetSettings": "Einstellungen zurücksetzen",
+    "reload": "Neu laden"
   },
   "it": {
     "name": "Italiano",
@@ -893,7 +998,10 @@ const messages = {
     "moreApps": "Altre app di TaiOne ↗",
     "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)",
     "share": "Condividi questa app",
-    "shareCopied": "Link copiato"
+    "shareCopied": "Link copiato",
+    "errorNotice": "Qualcosa è andato storto. Ricarica o reimposta le preferenze (gli eventi restano salvati).",
+    "resetSettings": "Reimposta",
+    "reload": "Ricarica"
   },
   "ru": {
     "name": "Русский",
@@ -954,7 +1062,10 @@ const messages = {
     "moreApps": "Другие приложения от TaiOne ↗",
     "moreAppsLabel": "Другие приложения от TaiOne (откроется в новой вкладке)",
     "share": "Поделиться приложением",
-    "shareCopied": "Ссылка скопирована"
+    "shareCopied": "Ссылка скопирована",
+    "errorNotice": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки (события сохранятся).",
+    "resetSettings": "Сбросить настройки",
+    "reload": "Перезагрузить"
   },
   "tr": {
     "name": "Türkçe",
@@ -1015,7 +1126,10 @@ const messages = {
     "moreApps": "TaiOne’ın diğer uygulamaları ↗",
     "moreAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)",
     "share": "Bu uygulamayı paylaş",
-    "shareCopied": "Bağlantı kopyalandı"
+    "shareCopied": "Bağlantı kopyalandı",
+    "errorNotice": "Bir sorun oluştu. Yeniden yükleyin veya tercihleri sıfırlayın (etkinlikleriniz korunur).",
+    "resetSettings": "Ayarları sıfırla",
+    "reload": "Yeniden yükle"
   },
   "ar": {
     "name": "العربية",
@@ -1076,7 +1190,10 @@ const messages = {
     "moreApps": "المزيد من تطبيقات TaiOne ↗",
     "moreAppsLabel": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
     "share": "مشاركة هذا التطبيق",
-    "shareCopied": "تم نسخ الرابط"
+    "shareCopied": "تم نسخ الرابط",
+    "errorNotice": "حدث خطأ غير متوقع. أعد التحميل أو أعد ضبط التفضيلات (تبقى أحداثك محفوظة).",
+    "resetSettings": "إعادة ضبط الإعدادات",
+    "reload": "إعادة التحميل"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1137,7 +1254,10 @@ const messages = {
     "moreApps": "TaiOne के अन्य ऐप देखें ↗",
     "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)",
     "share": "यह ऐप साझा करें",
-    "shareCopied": "लिंक कॉपी किया गया"
+    "shareCopied": "लिंक कॉपी किया गया",
+    "errorNotice": "कुछ गलत हो गया। पुनः लोड करें या प्राथमिकताएँ रीसेट करें (आपके इवेंट सुरक्षित रहेंगे)।",
+    "resetSettings": "सेटिंग्स रीसेट करें",
+    "reload": "पुनः लोड करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1198,7 +1318,10 @@ const messages = {
     "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
     "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)",
     "share": "এই অ্যাপটি শেয়ার করুন",
-    "shareCopied": "লিঙ্ক কপি করা হয়েছে"
+    "shareCopied": "লিঙ্ক কপি করা হয়েছে",
+    "errorNotice": "কিছু সমস্যা হয়েছে। রিলোড করুন বা পছন্দ রিসেট করুন (আপনার ইভেন্ট সংরক্ষিত থাকবে)।",
+    "resetSettings": "সেটিংস রিসেট করুন",
+    "reload": "রিলোড করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1259,7 +1382,10 @@ const messages = {
     "moreApps": "Aplikasi lain dari TaiOne ↗",
     "moreAppsLabel": "Aplikasi lain dari TaiOne (dibuka di tab baru)",
     "share": "Bagikan aplikasi ini",
-    "shareCopied": "Tautan disalin"
+    "shareCopied": "Tautan disalin",
+    "errorNotice": "Terjadi kesalahan. Muat ulang atau atur ulang preferensi (acara Anda tetap tersimpan).",
+    "resetSettings": "Atur ulang pengaturan",
+    "reload": "Muat ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1320,7 +1446,10 @@ const messages = {
     "moreApps": "Ứng dụng khác của TaiOne ↗",
     "moreAppsLabel": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
     "share": "Chia sẻ ứng dụng này",
-    "shareCopied": "Đã sao chép liên kết"
+    "shareCopied": "Đã sao chép liên kết",
+    "errorNotice": "Đã xảy ra lỗi. Hãy tải lại hoặc đặt lại tùy chọn (sự kiện của bạn vẫn được giữ).",
+    "resetSettings": "Đặt lại cài đặt",
+    "reload": "Tải lại"
   },
   "th": {
     "name": "ไทย",
@@ -1381,7 +1510,10 @@ const messages = {
     "moreApps": "ดูแอปอื่น ๆ จาก TaiOne ↗",
     "moreAppsLabel": "ดูแอปอื่น ๆ จาก TaiOne (เปิดในแท็บใหม่)",
     "share": "แชร์แอปนี้",
-    "shareCopied": "คัดลอกลิงก์แล้ว"
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "errorNotice": "เกิดข้อผิดพลาด กรุณาโหลดใหม่หรือรีเซ็ตการตั้งค่า (กิจกรรมของคุณยังคงอยู่)",
+    "resetSettings": "รีเซ็ตการตั้งค่า",
+    "reload": "โหลดใหม่"
   }
 };
 
@@ -1510,30 +1642,62 @@ if (typeof module!=='undefined') module.exports=Timeline;
 
 const el = id => document.getElementById(id);
 const storageKey = 'countdown.language';
+const metaKey = 'countdown.meta';
+const schemaVersion = 1;
 const language = el('language');
 const dialog = el('info'), editor = el('editor'), paper = el('paper'), rows = el('rows');
 const sizeKey = 'countdown.textSize';
 const sizeOptions = Array.from(el('textSize').querySelectorAll('input'));
-let savedSize;
-try { savedSize=localStorage.getItem(sizeKey) } catch {}
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch { return null; }
+}
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {}
+}
+function removeStorage(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {}
+}
+function ensureMeta() {
+  const raw = readStorage(metaKey);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && parsed.schemaVersion === schemaVersion) return parsed;
+    } catch { /* Corrupt JSON safely resets metadata without touching user events. */ }
+  }
+  const fresh = {schemaVersion};
+  writeStorage(metaKey, JSON.stringify(fresh));
+  return fresh;
+}
+ensureMeta();
+const savedSize = readStorage(sizeKey);
 const initialSize=sizeOptions.find(option=>option.value===savedSize) || sizeOptions.find(option=>option.defaultChecked);
 initialSize.checked=true;
 paper.dataset.size=initialSize.value;
 el('textSize').onchange=({target})=>{
   // Keep the event nearest the middle in view even when long titles reflow.
-  const middle=paper.scrollTop+paper.clientHeight/2;
-  const offset=row=>row.offsetTop+row.offsetHeight/2;
-  const anchor=Array.from(rows.children).reduce((best,row)=>
-    Math.abs(offset(row)-middle)<Math.abs(offset(best)-middle)?row:best);
-  const distance=offset(anchor)-middle;
-  paper.dataset.size=target.value;
-  paper.scrollTop=offset(anchor)-distance-paper.clientHeight/2;
-  try { localStorage.setItem(sizeKey,target.value) } catch {}
+  if (rows.children.length) {
+    const middle=paper.scrollTop+paper.clientHeight/2;
+    const offset=row=>row.offsetTop+row.offsetHeight/2;
+    const anchor=Array.from(rows.children).reduce((best,row)=>
+      Math.abs(offset(row)-middle)<Math.abs(offset(best)-middle)?row:best);
+    const distance=offset(anchor)-middle;
+    paper.dataset.size=target.value;
+    paper.scrollTop=offset(anchor)-distance-paper.clientHeight/2;
+  } else {
+    paper.dataset.size=target.value;
+  }
+  writeStorage(sizeKey,target.value);
 };
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || matchLanguage(readStorage(storageKey));
 let code, t, now = Timeline.today(), events = [], db, memory = false, loaded = false;
-let original, deleted, undoTimer, writing = false, midnight, channel, lastRestore;
+let original, deleted, undoTimer, toastTimer, writing = false, midnight, channel, lastRestore;
 const node = (tag, text, css) => {
   const out=document.createElement(tag);
   if (css) out.className=css;
@@ -1556,6 +1720,52 @@ const show = (id, key) => {
   out.textContent=t[key]||'';
   out.dataset.message=key||'';
 };
+function showToast(text) {
+  const toast=el('toast');
+  if (!toast || !text) return;
+  clearTimeout(toastTimer);
+  toast.textContent=text;
+  toast.classList.add('show');
+  toastTimer=setTimeout(()=>toast.classList.remove('show'),1800);
+}
+function showFatal(reason) {
+  const panel=el('fatal');
+  if (!panel) return;
+  const text=el('fatalText');
+  if (text && !t?.errorNotice && reason) {
+    text.textContent='Something went wrong. Reload or reset preferences (your events are kept).';
+  }
+  panel.hidden=false;
+}
+window.addEventListener('error',event=>{
+  const msg=String(event?.message||'');
+  if (/ResizeObserver loop/i.test(msg)) return;
+  showFatal(event?.error || msg);
+});
+window.addEventListener('unhandledrejection',event=>{
+  if (event?.reason?.name==='AbortError') return;
+  showFatal(event?.reason);
+});
+el('resetPrefs')?.addEventListener('click',()=>{
+  removeStorage(storageKey);
+  removeStorage(sizeKey);
+  removeStorage(metaKey);
+  history.go(0);
+});
+el('reloadApp')?.addEventListener('click',()=>history.go(0));
+function fallbackCopy(text) {
+  const box=document.createElement('textarea');
+  box.value=text;
+  box.setAttribute('readonly','');
+  box.style.position='fixed';
+  box.style.opacity='0';
+  document.body.append(box);
+  box.select();
+  let ok=false;
+  try { ok=document.execCommand('copy'); } catch {}
+  box.remove();
+  return ok;
+}
 const report = err => err.message==='conflict' ? 'conflict' : 'storage';
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
@@ -1585,10 +1795,8 @@ function translate() {
 }
 language.onchange = () => {
   choice=matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey,choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
+  if (choice) writeStorage(storageKey,choice);
+  else removeStorage(storageKey);
   if (location.protocol!=='file:') {
     const url=new URL(location.href);
     url.searchParams.delete('lang');
@@ -1597,13 +1805,22 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{if(!choice) translate()});
-el('help').onclick=()=>{
+function openHelp() {
   show('result');
   show('shareStatus');
   lastRestore=null;
   dialog.showModal();
   dialog.scrollTop=0;
-};
+}
+el('help').onclick=openHelp;
+document.addEventListener('keydown',event=>{
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key!=='?' || dialog.open || editor.open) return;
+  const tag=document.activeElement;
+  if (tag && (tag.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tag.tagName))) return;
+  event.preventDefault();
+  openHelp();
+});
 el('share').onclick=async()=>{
   const shareUrl='https://peterkuo.github.io/countdown/'+(choice?'?lang='+encodeURIComponent(choice):'');
   if (navigator.share) {
@@ -1614,10 +1831,18 @@ el('share').onclick=async()=>{
       if (err?.name==='AbortError') return;
     }
   }
+  show('shareStatus');
+  let copied=false;
   try {
-    await navigator.clipboard.writeText(shareUrl);
-    show('shareStatus','shareCopied');
-  } catch {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareUrl);
+      copied=true;
+    }
+  } catch {}
+  if (!copied) copied=fallbackCopy(shareUrl);
+  if (copied) {
+    showToast(t.shareCopied);
+  } else {
     const out=el('shareStatus');
     out.hidden=false;
     out.dataset.message='';
@@ -1627,6 +1852,7 @@ el('share').onclick=async()=>{
 
 function center() {
   const line=el('today');
+  if (!line) return;
   paper.scrollTop=line.offsetTop+(line.offsetHeight-paper.clientHeight)/2;
 }
 function dayLabel(days,formatter) {
@@ -1701,7 +1927,8 @@ el('home').onclick=center;
 let lastHeight=0;
 new ResizeObserver(()=>{
   const height=paper.clientHeight;
-  const atCenter=!lastHeight || Math.abs(el('today').offsetTop-paper.scrollTop+(el('today').offsetHeight-lastHeight)/2)<3;
+  const line=el('today');
+  const atCenter=!lastHeight || (line && Math.abs(line.offsetTop-paper.scrollTop+(line.offsetHeight-lastHeight)/2)<3);
   const previous=paper.scrollTop;
   rows.style.paddingBlock=Math.ceil(height/2)+'px';
   if(atCenter) center();

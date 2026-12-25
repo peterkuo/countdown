@@ -2,30 +2,62 @@
 
 const el = id => document.getElementById(id);
 const storageKey = 'countdown.language';
+const metaKey = 'countdown.meta';
+const schemaVersion = 1;
 const language = el('language');
 const dialog = el('info'), editor = el('editor'), paper = el('paper'), rows = el('rows');
 const sizeKey = 'countdown.textSize';
 const sizeOptions = Array.from(el('textSize').querySelectorAll('input'));
-let savedSize;
-try { savedSize=localStorage.getItem(sizeKey) } catch {}
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch { return null; }
+}
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {}
+}
+function removeStorage(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {}
+}
+function ensureMeta() {
+  const raw = readStorage(metaKey);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && parsed.schemaVersion === schemaVersion) return parsed;
+    } catch { /* Corrupt JSON safely resets metadata without touching user events. */ }
+  }
+  const fresh = {schemaVersion};
+  writeStorage(metaKey, JSON.stringify(fresh));
+  return fresh;
+}
+ensureMeta();
+const savedSize = readStorage(sizeKey);
 const initialSize=sizeOptions.find(option=>option.value===savedSize) || sizeOptions.find(option=>option.defaultChecked);
 initialSize.checked=true;
 paper.dataset.size=initialSize.value;
 el('textSize').onchange=({target})=>{
   // Keep the event nearest the middle in view even when long titles reflow.
-  const middle=paper.scrollTop+paper.clientHeight/2;
-  const offset=row=>row.offsetTop+row.offsetHeight/2;
-  const anchor=Array.from(rows.children).reduce((best,row)=>
-    Math.abs(offset(row)-middle)<Math.abs(offset(best)-middle)?row:best);
-  const distance=offset(anchor)-middle;
-  paper.dataset.size=target.value;
-  paper.scrollTop=offset(anchor)-distance-paper.clientHeight/2;
-  try { localStorage.setItem(sizeKey,target.value) } catch {}
+  if (rows.children.length) {
+    const middle=paper.scrollTop+paper.clientHeight/2;
+    const offset=row=>row.offsetTop+row.offsetHeight/2;
+    const anchor=Array.from(rows.children).reduce((best,row)=>
+      Math.abs(offset(row)-middle)<Math.abs(offset(best)-middle)?row:best);
+    const distance=offset(anchor)-middle;
+    paper.dataset.size=target.value;
+    paper.scrollTop=offset(anchor)-distance-paper.clientHeight/2;
+  } else {
+    paper.dataset.size=target.value;
+  }
+  writeStorage(sizeKey,target.value);
 };
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || matchLanguage(readStorage(storageKey));
 let code, t, now = Timeline.today(), events = [], db, memory = false, loaded = false;
-let original, deleted, undoTimer, writing = false, midnight, channel, lastRestore;
+let original, deleted, undoTimer, toastTimer, writing = false, midnight, channel, lastRestore;
 const node = (tag, text, css) => {
   const out=document.createElement(tag);
   if (css) out.className=css;
@@ -48,6 +80,52 @@ const show = (id, key) => {
   out.textContent=t[key]||'';
   out.dataset.message=key||'';
 };
+function showToast(text) {
+  const toast=el('toast');
+  if (!toast || !text) return;
+  clearTimeout(toastTimer);
+  toast.textContent=text;
+  toast.classList.add('show');
+  toastTimer=setTimeout(()=>toast.classList.remove('show'),1800);
+}
+function showFatal(reason) {
+  const panel=el('fatal');
+  if (!panel) return;
+  const text=el('fatalText');
+  if (text && !t?.errorNotice && reason) {
+    text.textContent='Something went wrong. Reload or reset preferences (your events are kept).';
+  }
+  panel.hidden=false;
+}
+window.addEventListener('error',event=>{
+  const msg=String(event?.message||'');
+  if (/ResizeObserver loop/i.test(msg)) return;
+  showFatal(event?.error || msg);
+});
+window.addEventListener('unhandledrejection',event=>{
+  if (event?.reason?.name==='AbortError') return;
+  showFatal(event?.reason);
+});
+el('resetPrefs')?.addEventListener('click',()=>{
+  removeStorage(storageKey);
+  removeStorage(sizeKey);
+  removeStorage(metaKey);
+  history.go(0);
+});
+el('reloadApp')?.addEventListener('click',()=>history.go(0));
+function fallbackCopy(text) {
+  const box=document.createElement('textarea');
+  box.value=text;
+  box.setAttribute('readonly','');
+  box.style.position='fixed';
+  box.style.opacity='0';
+  document.body.append(box);
+  box.select();
+  let ok=false;
+  try { ok=document.execCommand('copy'); } catch {}
+  box.remove();
+  return ok;
+}
 const report = err => err.message==='conflict' ? 'conflict' : 'storage';
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
@@ -77,10 +155,8 @@ function translate() {
 }
 language.onchange = () => {
   choice=matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey,choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
+  if (choice) writeStorage(storageKey,choice);
+  else removeStorage(storageKey);
   if (location.protocol!=='file:') {
     const url=new URL(location.href);
     url.searchParams.delete('lang');
@@ -89,13 +165,22 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{if(!choice) translate()});
-el('help').onclick=()=>{
+function openHelp() {
   show('result');
   show('shareStatus');
   lastRestore=null;
   dialog.showModal();
   dialog.scrollTop=0;
-};
+}
+el('help').onclick=openHelp;
+document.addEventListener('keydown',event=>{
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key!=='?' || dialog.open || editor.open) return;
+  const tag=document.activeElement;
+  if (tag && (tag.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tag.tagName))) return;
+  event.preventDefault();
+  openHelp();
+});
 el('share').onclick=async()=>{
   const shareUrl='https://peterkuo.github.io/countdown/'+(choice?'?lang='+encodeURIComponent(choice):'');
   if (navigator.share) {
@@ -106,10 +191,18 @@ el('share').onclick=async()=>{
       if (err?.name==='AbortError') return;
     }
   }
+  show('shareStatus');
+  let copied=false;
   try {
-    await navigator.clipboard.writeText(shareUrl);
-    show('shareStatus','shareCopied');
-  } catch {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareUrl);
+      copied=true;
+    }
+  } catch {}
+  if (!copied) copied=fallbackCopy(shareUrl);
+  if (copied) {
+    showToast(t.shareCopied);
+  } else {
     const out=el('shareStatus');
     out.hidden=false;
     out.dataset.message='';
@@ -119,6 +212,7 @@ el('share').onclick=async()=>{
 
 function center() {
   const line=el('today');
+  if (!line) return;
   paper.scrollTop=line.offsetTop+(line.offsetHeight-paper.clientHeight)/2;
 }
 function dayLabel(days,formatter) {
@@ -193,7 +287,8 @@ el('home').onclick=center;
 let lastHeight=0;
 new ResizeObserver(()=>{
   const height=paper.clientHeight;
-  const atCenter=!lastHeight || Math.abs(el('today').offsetTop-paper.scrollTop+(el('today').offsetHeight-lastHeight)/2)<3;
+  const line=el('today');
+  const atCenter=!lastHeight || (line && Math.abs(line.offsetTop-paper.scrollTop+(line.offsetHeight-lastHeight)/2)<3);
   const previous=paper.scrollTop;
   rows.style.paddingBlock=Math.ceil(height/2)+'px';
   if(atCenter) center();

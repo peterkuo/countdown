@@ -385,3 +385,30 @@ test('archive builder refuses networked, unlicensed or unsupported storage copie
   assert.ok(archive.includes('id="moreApps" href="https://peterkuo.github.io/webApps/"'));
   assert.ok(!archive.includes("'countdown.events'"));
 });
+
+test('R2 baseline: design tokens, OG meta, reduced motion, error boundary, schemaVersion, non-shifting toast and ? shortcut', () => {
+  const html = read('index.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:44px']) {
+    assert.ok(css.includes(token), 'Missing CSS token ' + token);
+  }
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /\.toast\s*\{[^}]*position:\s*fixed/);
+  for (const prop of ['og:type', 'og:title', 'og:description', 'og:url', 'og:image']) {
+    assert.match(html, new RegExp(`property="${prop}"`), 'Missing ' + prop);
+  }
+  assert.match(html, /id="toast"[^>]*class="toast"/);
+  assert.match(html, /id="fatal"[^>]*role="alert"[^>]*hidden/);
+  assert.match(app, /const schemaVersion\s*=\s*1;/);
+  assert.match(app, /window\.addEventListener\('error'/);
+  assert.match(app, /window\.addEventListener\('unhandledrejection'/);
+  assert.match(app, /event\.key!=='\?'/);
+  assert.match(app, /setTimeout\(\(\)=>toast\.classList\.remove\('show'\),1800\)/);
+  assert.ok(existsSync('.github/workflows/verify.yml'), 'Missing CI workflow');
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const key of ['errorNotice', 'resetSettings', 'reload']) {
+      assert.ok(t[key]?.trim(), lang + ' ' + key);
+    }
+  }
+});

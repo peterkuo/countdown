@@ -60,7 +60,10 @@ const messages = {
     "moreApps": "More apps by TaiOne ↗",
     "moreAppsLabel": "More apps by TaiOne (opens in a new tab)",
     "share": "Share this app",
-    "shareCopied": "Link copied"
+    "shareCopied": "Link copied",
+    "errorNotice": "Something went wrong. Reload or reset preferences (your events are kept).",
+    "resetSettings": "Reset settings",
+    "reload": "Reload"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -121,7 +124,10 @@ const messages = {
     "moreApps": "查看 TaiOne 的其他應用程式 ↗",
     "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
     "share": "分享這個工具",
-    "shareCopied": "已複製連結"
+    "shareCopied": "已複製連結",
+    "errorNotice": "發生未預期的錯誤，可重新載入或重設偏好設定（不會刪除事件）。",
+    "resetSettings": "重設設定",
+    "reload": "重新載入"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -182,7 +188,10 @@ const messages = {
     "moreApps": "查看 TaiOne 的其他应用 ↗",
     "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页中打开）",
     "share": "分享这个工具",
-    "shareCopied": "已复制链接"
+    "shareCopied": "已复制链接",
+    "errorNotice": "发生未预期的错误，可重新加载或重置偏好设置（不会删除事件）。",
+    "resetSettings": "重置设置",
+    "reload": "重新加载"
   },
   "ja": {
     "name": "日本語",
@@ -243,7 +252,10 @@ const messages = {
     "moreApps": "TaiOne の他のアプリを見る ↗",
     "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開きます）",
     "share": "このアプリを共有",
-    "shareCopied": "リンクをコピーしました"
+    "shareCopied": "リンクをコピーしました",
+    "errorNotice": "予期しないエラーが発生しました。再読み込みするか設定をリセットしてください（予定は保持されます）。",
+    "resetSettings": "設定をリセット",
+    "reload": "再読み込み"
   },
   "ko": {
     "name": "한국어",
@@ -304,7 +316,10 @@ const messages = {
     "moreApps": "TaiOne의 다른 앱 보기 ↗",
     "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭에서 열림)",
     "share": "이 앱 공유하기",
-    "shareCopied": "링크가 복사되었습니다"
+    "shareCopied": "링크가 복사되었습니다",
+    "errorNotice": "예기치 않은 오류가 발생했습니다. 새로 고침하거나 설정을 초기화하세요(일정은 유지됩니다).",
+    "resetSettings": "설정 초기화",
+    "reload": "새로 고침"
   },
   "es": {
     "name": "Español",
@@ -365,7 +380,10 @@ const messages = {
     "moreApps": "Más apps de TaiOne ↗",
     "moreAppsLabel": "Más apps de TaiOne (se abre en una pestaña nueva)",
     "share": "Compartir esta app",
-    "shareCopied": "Enlace copiado"
+    "shareCopied": "Enlace copiado",
+    "errorNotice": "Algo salió mal. Recarga o restablece las preferencias (tus eventos se conservan).",
+    "resetSettings": "Restablecer ajustes",
+    "reload": "Recargar"
   },
   "pt": {
     "name": "Português",
@@ -426,7 +444,10 @@ const messages = {
     "moreApps": "Mais apps de TaiOne ↗",
     "moreAppsLabel": "Mais apps de TaiOne (abre em uma nova aba)",
     "share": "Compartilhar este app",
-    "shareCopied": "Link copiado"
+    "shareCopied": "Link copiado",
+    "errorNotice": "Algo deu errado. Recarregue ou redefina as preferências (seus eventos são mantidos).",
+    "resetSettings": "Redefinir ajustes",
+    "reload": "Recarregar"
   },
   "fr": {
     "name": "Français",
@@ -487,7 +508,10 @@ const messages = {
     "moreApps": "Plus d’applis par TaiOne ↗",
     "moreAppsLabel": "Plus d’applis par TaiOne (s’ouvre dans un nouvel onglet)",
     "share": "Partager cette appli",
-    "shareCopied": "Lien copié"
+    "shareCopied": "Lien copié",
+    "errorNotice": "Une erreur est survenue. Rechargez ou réinitialisez les préférences (vos événements sont conservés).",
+    "resetSettings": "Réinitialiser",
+    "reload": "Recharger"
   },
   "de": {
     "name": "Deutsch",
@@ -548,7 +572,10 @@ const messages = {
     "moreApps": "Weitere Apps von TaiOne ↗",
     "moreAppsLabel": "Weitere Apps von TaiOne (öffnet in neuem Tab)",
     "share": "Diese App teilen",
-    "shareCopied": "Link kopiert"
+    "shareCopied": "Link kopiert",
+    "errorNotice": "Etwas ist schiefgelaufen. Lade neu oder setze die Einstellungen zurück (Ereignisse bleiben erhalten).",
+    "resetSettings": "Einstellungen zurücksetzen",
+    "reload": "Neu laden"
   },
   "it": {
     "name": "Italiano",
@@ -609,7 +636,10 @@ const messages = {
     "moreApps": "Altre app di TaiOne ↗",
     "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)",
     "share": "Condividi questa app",
-    "shareCopied": "Link copiato"
+    "shareCopied": "Link copiato",
+    "errorNotice": "Qualcosa è andato storto. Ricarica o reimposta le preferenze (gli eventi restano salvati).",
+    "resetSettings": "Reimposta",
+    "reload": "Ricarica"
   },
   "ru": {
     "name": "Русский",
@@ -670,7 +700,10 @@ const messages = {
     "moreApps": "Другие приложения от TaiOne ↗",
     "moreAppsLabel": "Другие приложения от TaiOne (откроется в новой вкладке)",
     "share": "Поделиться приложением",
-    "shareCopied": "Ссылка скопирована"
+    "shareCopied": "Ссылка скопирована",
+    "errorNotice": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки (события сохранятся).",
+    "resetSettings": "Сбросить настройки",
+    "reload": "Перезагрузить"
   },
   "tr": {
     "name": "Türkçe",
@@ -731,7 +764,10 @@ const messages = {
     "moreApps": "TaiOne’ın diğer uygulamaları ↗",
     "moreAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)",
     "share": "Bu uygulamayı paylaş",
-    "shareCopied": "Bağlantı kopyalandı"
+    "shareCopied": "Bağlantı kopyalandı",
+    "errorNotice": "Bir sorun oluştu. Yeniden yükleyin veya tercihleri sıfırlayın (etkinlikleriniz korunur).",
+    "resetSettings": "Ayarları sıfırla",
+    "reload": "Yeniden yükle"
   },
   "ar": {
     "name": "العربية",
@@ -792,7 +828,10 @@ const messages = {
     "moreApps": "المزيد من تطبيقات TaiOne ↗",
     "moreAppsLabel": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
     "share": "مشاركة هذا التطبيق",
-    "shareCopied": "تم نسخ الرابط"
+    "shareCopied": "تم نسخ الرابط",
+    "errorNotice": "حدث خطأ غير متوقع. أعد التحميل أو أعد ضبط التفضيلات (تبقى أحداثك محفوظة).",
+    "resetSettings": "إعادة ضبط الإعدادات",
+    "reload": "إعادة التحميل"
   },
   "hi": {
     "name": "हिन्दी",
@@ -853,7 +892,10 @@ const messages = {
     "moreApps": "TaiOne के अन्य ऐप देखें ↗",
     "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)",
     "share": "यह ऐप साझा करें",
-    "shareCopied": "लिंक कॉपी किया गया"
+    "shareCopied": "लिंक कॉपी किया गया",
+    "errorNotice": "कुछ गलत हो गया। पुनः लोड करें या प्राथमिकताएँ रीसेट करें (आपके इवेंट सुरक्षित रहेंगे)।",
+    "resetSettings": "सेटिंग्स रीसेट करें",
+    "reload": "पुनः लोड करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -914,7 +956,10 @@ const messages = {
     "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
     "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)",
     "share": "এই অ্যাপটি শেয়ার করুন",
-    "shareCopied": "লিঙ্ক কপি করা হয়েছে"
+    "shareCopied": "লিঙ্ক কপি করা হয়েছে",
+    "errorNotice": "কিছু সমস্যা হয়েছে। রিলোড করুন বা পছন্দ রিসেট করুন (আপনার ইভেন্ট সংরক্ষিত থাকবে)।",
+    "resetSettings": "সেটিংস রিসেট করুন",
+    "reload": "রিলোড করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -975,7 +1020,10 @@ const messages = {
     "moreApps": "Aplikasi lain dari TaiOne ↗",
     "moreAppsLabel": "Aplikasi lain dari TaiOne (dibuka di tab baru)",
     "share": "Bagikan aplikasi ini",
-    "shareCopied": "Tautan disalin"
+    "shareCopied": "Tautan disalin",
+    "errorNotice": "Terjadi kesalahan. Muat ulang atau atur ulang preferensi (acara Anda tetap tersimpan).",
+    "resetSettings": "Atur ulang pengaturan",
+    "reload": "Muat ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1036,7 +1084,10 @@ const messages = {
     "moreApps": "Ứng dụng khác của TaiOne ↗",
     "moreAppsLabel": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
     "share": "Chia sẻ ứng dụng này",
-    "shareCopied": "Đã sao chép liên kết"
+    "shareCopied": "Đã sao chép liên kết",
+    "errorNotice": "Đã xảy ra lỗi. Hãy tải lại hoặc đặt lại tùy chọn (sự kiện của bạn vẫn được giữ).",
+    "resetSettings": "Đặt lại cài đặt",
+    "reload": "Tải lại"
   },
   "th": {
     "name": "ไทย",
@@ -1097,7 +1148,10 @@ const messages = {
     "moreApps": "ดูแอปอื่น ๆ จาก TaiOne ↗",
     "moreAppsLabel": "ดูแอปอื่น ๆ จาก TaiOne (เปิดในแท็บใหม่)",
     "share": "แชร์แอปนี้",
-    "shareCopied": "คัดลอกลิงก์แล้ว"
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "errorNotice": "เกิดข้อผิดพลาด กรุณาโหลดใหม่หรือรีเซ็ตการตั้งค่า (กิจกรรมของคุณยังคงอยู่)",
+    "resetSettings": "รีเซ็ตการตั้งค่า",
+    "reload": "โหลดใหม่"
   }
 };
 

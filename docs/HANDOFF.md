@@ -1,5 +1,19 @@
 # 日子 Days 交接
 
+## 2026-12-25 v005 R2 規範升級、UI 打磨、CI 與封存 v004
+
+- **現況**：依使用者明確授權與 `webapp-kit` `d6540e5` 新規完成升級、由 `node tools/prepare-preview.mjs` 編為 `v005` 並重建 `offline.html`、封存 `v004`（`9546e569c497009b3ba786ba506446853423ec49`）至 `history/v004.html` 並更新 `history/index.json`（公開清單 `webApps` 依指示不更動，待協調者統一批次同步）：
+  - **四層 `docs/KNOWLEDGE.md`**：升級為四層黃金結構（願景／憲法／真人原話 → 技術真相與決策依據 → 核心決策與踩坑 → 近期收件區），壓縮精簡 ≤ 150 行。
+  - **防禦性前端底線**：封裝 `readStorage`/`writeStorage`/`removeStorage`（全包 `try/catch`、維持單行相容 `history.mjs` 前綴隔離），新增 `countdown.meta`（`schemaVersion: 1`）與損毀 JSON 安全降級（不動既有 `countdown.language`、`countdown.textSize` 與 IndexedDB）；加入全域 `error` / `unhandledrejection` 逃生列 `#fatal`（`resetPrefs` 僅重設 UI 偏好、`reloadApp` 用 `history.go(0)` 避開離線單檔禁用字面 `location.reload`），補齊 18 語系 `errorNotice`、`resetSettings`、`reload`。
+  - **防禦性 Bug 修補**：`app.js` 修正 `textSize.onchange` 在空列表呼叫 `reduce()` 拋錯風險，並補齊 `center()` 與 `ResizeObserver` 空 `#today` 節點防禦。
+  - **Design Tokens、微互動與 OG Meta**：補齊 `--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`、`@media (prefers-reduced-motion: reduce)`、5 項 Open Graph meta（放於 `web:head` 內、離線單檔自動剝除）；補上 `?` 鍵盤快捷鍵開啟說明；將 R053 `#share` 複製提示改為 `<dialog id="info">` 內 `position: fixed` 的 `.toast`（top layer、0px 版面擠動、1.8s 自動淡出），並加 `textarea` + `execCommand('copy')` 備援。
+  - **UI 質感打磨**：`#paper` 上下 16px 柔和漸隱遮罩、`.entry` 圓角內縮 hover/active 回饋（320px 無溢位）、重要紅點微光環、`#add` 紙面陰影與按壓回饋、`#snack` 膠囊圓角置中、對話框輕微淡入上浮與霧面背景。
+  - **GitHub Actions CI**：新增 `.github/workflows/verify.yml`（執行 `node --test tools/verify.mjs tools/countdown.test.mjs`、`node tools/smoke.mjs` 與發布後 Pages 巡檢）與 Silent-on-Pass 的 `tools/smoke.mjs`。
+- **測試結果**：
+  - 單元與靜態規範：`node --test tools/verify.mjs tools/countdown.test.mjs` → **26/26 PASS**（含新增 R2 基準測試）。
+  - 系統 Edge CDP 無頭瀏覽器煙霧測試：桌面 `1280x800`、手機 `390x844`、超窄 `320x568` 與離線單檔 `file://offline.html` 確認 0 `console.error`/`pageerror`/HTTP≥400、無水平溢位、主按鍵 ≥44px 可見、`?`/`Esc` 快捷鍵、R053 原生 `navigator.share` 與剪貼簿備援（`shift: 0`、1.8s 自動淡出）、新增/編輯/刪除/復原、IndexedDB 與字級重整還原、損毀 `countdown.meta` JSON 自動回復 `schemaVersion: 1`、`#fatal` 逃生列 ≥44px、`history/index.json` 最新為 `v004`。
+- **已知限制**：iPhone/iPad Safari 與 Android Chrome 實機仍待測；本機未安裝 `playwright`，`tools/smoke.mjs` 待 GitHub Actions 首次執行確認；`webApps` 公開清單待協調者統一同步 `v005`。
+
 ## 2026-12-25 v004 R053 分享鈕、R034 說明重點粗體與 R037 清單入口
 
 - **現況**：使用者授權開工、Git 提交與 GH 發布。由 `node tools/prepare-preview.mjs` 編為 `v004` 並重建 `offline.html`：

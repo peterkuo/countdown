@@ -9,6 +9,11 @@
   <meta name="apple-mobile-web-app-title" content="Days">
   <title>Days</title>
   <!-- web:head -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Days">
+  <meta property="og:description" content="Count the days to important dates on a quiet, scrollable timeline. Save events on your device and back them up offline.">
+  <meta property="og:url" content="https://peterkuo.github.io/countdown/">
+  <meta property="og:image" content="https://peterkuo.github.io/countdown/icons/app-512.png">
   <link rel="canonical" href="https://peterkuo.github.io/countdown/">
   <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/countdown/">
   <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/countdown/?lang=en">
@@ -81,6 +86,7 @@
       </button>
       <p id="shareStatus" role="status" hidden></p>
     </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
     <fieldset id="textSize">
       <legend data-text="textSize">Text size</legend>
       <div class="sizes">
@@ -143,5 +149,12 @@
       <button type="button" data-text="remove" id="remove">Delete</button>
     </form>
   </dialog>
+  <div id="fatal" role="alert" hidden>
+    <p id="fatalText" data-text="errorNotice">Something went wrong. Reload or reset preferences (your events are kept).</p>
+    <div class="fatal-actions">
+      <button id="resetPrefs" type="button" data-text="resetSettings">Reset settings</button>
+      <button id="reloadApp" type="button" class="solid" data-text="reload">Reload</button>
+    </div>
+  </div>
 </body>
 </html>
