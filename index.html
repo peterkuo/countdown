@@ -80,7 +80,7 @@
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="share-box">
-      <button id="share" type="button" class="solid">
+      <button id="share" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4m0-11l-6.8 4"/></svg>
         <span data-text="share">Share this app</span>
       </button>
@@ -108,10 +108,17 @@
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
     <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="countdown.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
+    <details id="offlineInstall">
+      <summary data-text="offlineInstall">Offline &amp; install</summary>
+      <a id="offline" href="./offline.html" download="countdown.html">
+        <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      </a>
+      <p data-text="downloadHelp"></p>
+      <h3>iPhone / iPad</h3>
+      <p data-text="installApple"></p>
+      <h3>Android</h3>
+      <p data-text="installAndroid"></p>
+    </details>
     <details id="versions">
       <summary data-text="pastTitle">Version history</summary>
       <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
@@ -120,10 +127,6 @@
       <ul id="pastVersions"></ul>
       <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
     </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
     <!-- /web:install -->
     <footer>
       <p data-text="author"></p>
@@ -138,13 +141,14 @@
         <h2 id="editTitle"></h2>
         <button class="solid" id="save" type="submit" data-text="save">Save</button>
       </div>
-      <label class="mark"><input type="checkbox" id="important"><span data-text="important">Important</span></label>
       <label class="field"><span data-text="event">Name</span>
         <input type="text" id="event" dir="auto" autocomplete="off" maxlength="160" required autofocus>
       </label>
       <label class="field"><span data-text="date">Date</span>
         <input type="date" id="date" min="0001-01-01" max="9999-12-31" required>
       </label>
+      <p id="datePreview" class="date-hint" aria-live="polite"></p>
+      <label class="mark"><input type="checkbox" id="important"><span data-text="important">Important</span></label>
       <p role="alert" id="problem" hidden></p>
       <button type="button" data-text="remove" id="remove">Delete</button>
     </form>

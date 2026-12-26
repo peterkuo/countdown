@@ -12,7 +12,7 @@
   --paper:var(--bg);
   --quiet:#626961;
   --rule:var(--line);
-  --top-gap:40px;
+  --top-gap:24px;
   --side:clamp(18px,5vw,40px);
   font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
   background:var(--bg);
@@ -123,9 +123,9 @@ dialog::backdrop {background:#222b2659;backdrop-filter:blur(2px)}
 .bar {position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:13px 0;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
 h2 {font-size:19px;line-height:1.3}
 #close {font-size:26px;min-width:var(--tap-min);min-height:var(--tap-min);margin-inline-end:-10px}
-.share-box {margin:16px 0 4px}
-#share {width:100%;border-radius:var(--radius);min-height:46px;padding:10px 16px;gap:8px;border:0;background:var(--accent);color:var(--surface)}
-#share:active {background:var(--accent-hover);transform:scale(.985)}
+.share-box {margin:14px 0 4px}
+#share {width:100%;border-radius:var(--radius);min-height:46px;padding:10px 16px;gap:8px;border:1px solid #c3c9bf;background:var(--surface);color:var(--accent);justify-content:center}
+#share:active {background:#27332e0c;transform:scale(.985)}
 #share svg {width:18px;height:18px}
 #shareStatus {margin:8px 0 0;font-size:13px;color:var(--accent);text-align:center;user-select:all;word-break:break-all}
 .toast {
@@ -179,10 +179,11 @@ pre {white-space:pre-wrap}
 .mark {display:flex;align-items:center;min-height:56px;gap:12px;cursor:pointer;margin-top:6px}
 .mark input {appearance:none;border:1.5px solid #858981;width:22px;height:22px;margin:0;transition:background-color .15s ease,border-color .15s ease}
 .mark input:checked {border:0;background:#b53e30;box-shadow:inset 0 0 0 3px var(--bg);outline:1px solid #b53e30;outline-offset:-1px}
-.field {display:block;margin:6px 0 18px;font-size:14px;color:var(--quiet)}
+.field {display:block;margin:14px 0 18px;font-size:14px;color:var(--quiet)}
 .field input {display:block;appearance:none;width:100%;min-width:0;min-height:48px;border:1px solid #c5c8be;border-radius:10px;background:var(--surface);color:var(--ink);margin-top:6px;padding:9px 12px;font-size:17px}
 .field input::-webkit-date-and-time-value {text-align:start}
-#remove {color:#655039;margin-top:5px;width:100%;border-top:1px solid var(--line);border-radius:0;padding-top:12px}
+.date-hint {margin:-11px 0 8px;font-size:14px;color:var(--quiet);min-height:1.4em;line-height:1.4}
+#remove {color:#9e3528;margin-top:20px;width:100%;border-top:1px solid var(--line);border-radius:0;padding-top:14px;font-weight:550}
 #fatal {
   position:fixed;inset:auto 16px max(16px,env(safe-area-inset-bottom, 0px));
   z-index:3000;max-width:520px;margin:auto;padding:12px 14px;
@@ -197,7 +198,7 @@ pre {white-space:pre-wrap}
   .entry:hover,#home:hover,.language:hover,#help:hover {background:#3646380b}
   .solid:hover {background:var(--accent-hover)}
   #add:hover {box-shadow:0 8px 22px #28332e2e,0 2px 4px #28332e1a}
-  #info button:not(#close):not(#share):hover,#offline:hover,#pastVersions a:hover {border-color:#939d90}
+  #info button:not(#close):hover,#offline:hover,#pastVersions a:hover {border-color:#939d90}
 }
 @media(max-width:600px) {
   #editor {width:100%;border-radius:22px 22px 0 0;margin:auto auto 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
@@ -215,7 +216,7 @@ pre {white-space:pre-wrap}
   .entry {column-gap:6px}
 }
 @media(max-height:530px) {
-  :root {--top-gap:28px}
+  :root {--top-gap:16px}
   header {padding-bottom:3px}
   .bottom {padding:5px 0}
   #add {min-height:var(--tap-min);padding-block:5px}

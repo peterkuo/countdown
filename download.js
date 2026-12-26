@@ -22,6 +22,18 @@ if (offlineLink?.href && 'caches' in window && navigator.serviceWorker && URL.cr
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.altKey || event.shiftKey ||
       event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+  const editor = document.getElementById('editor');
+  if (editor?.open) {
+    if (event.cancelable) event.preventDefault();
+    if (!event.repeat) {
+      const form = document.getElementById('entry');
+      if (form?.requestSubmit) form.requestSubmit();
+      else document.getElementById('save')?.click();
+    }
+    return;
+  }
+  const active = document.activeElement;
+  if (active && (active.isContentEditable || /^(INPUT|TEXTAREA)$/.test(active.tagName))) return;
   const link = document.getElementById('offline');
   if (!link || !event.cancelable) return;
   event.preventDefault();

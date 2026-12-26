@@ -28,6 +28,17 @@ test('one chronological flow, today first on its day, adjacent log gaps, cap',()
   assert.equal(rows[7].event,entries[0]);
   assert.equal(arrange([],'2026-01-01')[0].marker,true);
 });
+test('same-day events sort deterministically: today marker first, then important, then name',()=>{
+  const sameDay=[
+    {id:'a',name:'Zebra',date:'2026-01-02',important:false},
+    {id:'b',name:'Beta',date:'2026-01-02',important:true},
+    {id:'c',name:'Alpha',date:'2026-01-02',important:false},
+    {id:'d',name:'AlphaStar',date:'2026-01-02',important:true}
+  ];
+  const rows=arrange(sameDay,'2026-01-02');
+  assert.equal(rows[0].marker,true);
+  assert.deepEqual(rows.slice(1).map(r=>r.event.name),['AlphaStar','Beta','Alpha','Zebra']);
+});
 test('malformed backup is rejected as a whole, local edits take precedence',()=>{
   const dump=events=>JSON.stringify({app:'countdown',format:1,events});
   for(const bad of [{...record,id:'bad'}, {...record,name:'  '},{...record,date:'2028-02-30'},{...record,important:1}])

@@ -142,6 +142,7 @@ function translate() {
   language.options[0].textContent=t.auto;
   language.value=choice||'auto';
   for(const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  el('language').title=el('language').parentElement.title=t.language;
   paper.setAttribute('aria-label',t.title);
   for(const n of document.querySelectorAll('[data-text]')) setFormatted(n,t[n.dataset.text]);
   el('moreApps')?.setAttribute('aria-label',t.moreAppsLabel);
@@ -152,6 +153,7 @@ function translate() {
       : t[key]||'';
   }
   render(loaded?'keep':'today');
+  if (editor.open) updateDatePreview();
 }
 language.onchange = () => {
   choice=matchLanguage(language.value);
@@ -234,11 +236,13 @@ function render(target='keep') {
   const nearToday = anchor && Math.abs(distance + (anchor.offsetHeight-paper.clientHeight)/2)<2;
   const focus = document.activeElement?.dataset.id;
   const dateFormat = new Intl.DateTimeFormat(code,{month:'short',day:'numeric',timeZone:'UTC',calendar:'gregory'});
+  const todayFormat = new Intl.DateTimeFormat(code,{month:'short',day:'numeric',weekday:'short',timeZone:'UTC',calendar:'gregory'});
   const dm=new Intl.DateTimeFormat(code,{month:'numeric',day:'numeric',calendar:'gregory',timeZone:'UTC'});
   const relative = new Intl.RelativeTimeFormat(code);
   const date = dateFormat.format(new Date(now+'T00:00:00Z'));
+  const todayDate = todayFormat.format(new Date(now+'T00:00:00Z'));
   el('calendar').textContent=date;
-  el('home').title=el('home').ariaLabel=t.today+' · '+date;
+  el('home').title=el('home').ariaLabel=t.today+' · '+todayDate;
   const fragment=document.createDocumentFragment();
   const ordered=Timeline.arrange(events,now);
   let changed;
@@ -247,7 +251,7 @@ function render(target='keep') {
     if (marker) {
       row=node('div',undefined,'today');
       row.id='today';
-      const stamp=node('time',t.today+'  '+date);
+      const stamp=node('time',t.today+'  '+todayDate);
       stamp.dateTime=now;
       row.append(stamp);
     } else {
@@ -296,6 +300,18 @@ new ResizeObserver(()=>{
   lastHeight=height;
 }).observe(paper);
 
+function updateDatePreview() {
+  const hint=el('datePreview');
+  if (!hint) return;
+  const val=el('date').value;
+  const n=Timeline.day(val);
+  if (!Number.isFinite(n)) { hint.textContent=''; return; }
+  const diff=n-Timeline.day(now);
+  const relative=new Intl.RelativeTimeFormat(code);
+  const label=dayLabel(diff,relative).map(part=>part.value).join('');
+  const weekday=new Intl.DateTimeFormat(code,{weekday:'short',timeZone:'UTC',calendar:'gregory'}).format(new Date(val+'T00:00:00Z'));
+  hint.textContent=label+' · '+weekday;
+}
 function edit(event) {
   original=event;
   el('editTitle').textContent=event?t.edit:t.add;
@@ -303,6 +319,7 @@ function edit(event) {
   el('important').checked=!!event?.important;
   el('event').value=event?.name||'';
   el('date').value=event?.date||Timeline.today();
+  updateDatePreview();
   show('problem');
   editor.showModal();
   editor.scrollTop=0;
@@ -310,6 +327,8 @@ function edit(event) {
 }
 el('add').onclick=()=>edit();
 el('cancel').onclick=()=>editor.close();
+el('date').addEventListener('input',updateDatePreview);
+el('date').addEventListener('change',updateDatePreview);
 el('entry').addEventListener('input',()=>{
   if(el('problem').dataset.message==='invalid') show('problem');
 });

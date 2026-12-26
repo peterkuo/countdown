@@ -13,7 +13,12 @@ const Timeline = (() => {
   }
   function arrange(events, now) {
     const anchor = {date:now};
-    const ordered = [anchor,...events].sort((a,b)=>day(a.date)-day(b.date));
+    const ordered = [anchor,...events].sort((a,b)=>
+      day(a.date)-day(b.date) ||
+      (a===anchor?-1:b===anchor?1:0) ||
+      Number(!!b.important)-Number(!!a.important) ||
+      (a.name||'').localeCompare(b.name||'')
+    );
     let last;
     return ordered.map(event=>{
       const n = day(event.date);

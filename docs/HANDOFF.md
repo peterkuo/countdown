@@ -1,5 +1,17 @@
 # 日子 Days 交接
 
+## 2026-12-26 v006 依 docs/REVIEW.md 完成 Top 3 與關鍵 Bug 修繕
+
+- **現況**：依 `docs/REVIEW.md` 審查結論完成關鍵 Bug 修復與 Top 3 高槓桿精修，由 `node tools/prepare-preview.mjs` 編為 `v006` 並重建 `offline.html`：
+  - **修正編輯器 `Ctrl+S` / `⌘S` 衝突（`download.js`）**：編輯器 `dialog#editor` 開啟時按 `Ctrl+S` / `⌘S` 改為呼叫 `entry.requestSubmit()` 儲存事件（焦點在輸入框時亦不觸發下載），僅於閒置主畫面／說明頁觸發離線 HTML 下載。
+  - **重排 `#editor` 欄位與危險鍵防誤觸（`index.html`、`style.css`）**：表單改為「名稱 `#event` → 日期 `#date` → 即時天數與星期預覽 `#datePreview` → 重要 `#important`」自然動線；`#remove` 拉開上方間距至 `20px` 並改用低飽和赤陶紅 `#9e3528`。
+  - **零控件補上星期與即時天數預覽（`app.js`）**：`#today` 分隔線與 `#home` 提示加上短星期（`weekday: 'short'`）；`#editor` 日期欄下方即時顯示「剩／已過 X 天 · 週幾」（隨輸入與語系即時更新）。
+  - **同日事件穩定排序（`timeline.js`）**：`Timeline.arrange()` 保留今天線第一，其餘同日事件依「重要優先 → 名稱字典序（`localeCompare`）」穩定排序，不再受隨機 hex `id` 影響。
+  - **說明頁二層摺疊瘦身與介面細節（`index.html`、`style.css`、`app.js`、`locales.js`）**：將「離線 HTML 與 iOS/Android 安裝說明」收進 `<details id="offlineInstall">`（補齊 18 語系 `offlineInstall`）；將 `#share` 調整為與 `#offline` 同級的柔和描邊按鈕；`--top-gap` 自 `40px` 微調至 `24px`（矮螢幕 `16px`）；為 `.language` 補上桌機動態 `title`。
+- **測試結果**：
+  - 單元與靜態規範：`node --test tools/verify.mjs tools/countdown.test.mjs` → **27/27 PASS**（含新增編輯器 `Ctrl+S` 提交不誤下載、表單順序、摺疊與同日事件穩定排序測試）。
+  - 共用庫檢核：`stability-lint countdown` → **PASS（0 error, 1 warn）**；`stability-smoke countdown` → **PASS（5/5 gates）**。
+
 ## 2026-12-25 v005 R2 規範升級、UI 打磨、CI 與封存 v004
 
 - **現況**：依使用者明確授權與 `webapp-kit` `d6540e5` 新規完成升級、由 `node tools/prepare-preview.mjs` 編為 `v005` 並重建 `offline.html`、封存 `v004`（`9546e569c497009b3ba786ba506446853423ec49`）至 `history/v004.html` 並更新 `history/index.json`（公開清單 `webApps` 依指示不更動，待協調者統一批次同步）：

@@ -63,7 +63,8 @@ const messages = {
     "shareCopied": "Link copied",
     "errorNotice": "Something went wrong. Reload or reset preferences (your events are kept).",
     "resetSettings": "Reset settings",
-    "reload": "Reload"
+    "reload": "Reload",
+    "offlineInstall": "Offline & install"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -127,7 +128,8 @@ const messages = {
     "shareCopied": "已複製連結",
     "errorNotice": "發生未預期的錯誤，可重新載入或重設偏好設定（不會刪除事件）。",
     "resetSettings": "重設設定",
-    "reload": "重新載入"
+    "reload": "重新載入",
+    "offlineInstall": "離線使用與安裝"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -191,7 +193,8 @@ const messages = {
     "shareCopied": "已复制链接",
     "errorNotice": "发生未预期的错误，可重新加载或重置偏好设置（不会删除事件）。",
     "resetSettings": "重置设置",
-    "reload": "重新加载"
+    "reload": "重新加载",
+    "offlineInstall": "离线使用与安装"
   },
   "ja": {
     "name": "日本語",
@@ -255,7 +258,8 @@ const messages = {
     "shareCopied": "リンクをコピーしました",
     "errorNotice": "予期しないエラーが発生しました。再読み込みするか設定をリセットしてください（予定は保持されます）。",
     "resetSettings": "設定をリセット",
-    "reload": "再読み込み"
+    "reload": "再読み込み",
+    "offlineInstall": "オフライン利用とインストール"
   },
   "ko": {
     "name": "한국어",
@@ -319,7 +323,8 @@ const messages = {
     "shareCopied": "링크가 복사되었습니다",
     "errorNotice": "예기치 않은 오류가 발생했습니다. 새로 고침하거나 설정을 초기화하세요(일정은 유지됩니다).",
     "resetSettings": "설정 초기화",
-    "reload": "새로 고침"
+    "reload": "새로 고침",
+    "offlineInstall": "오프라인 사용 및 설치"
   },
   "es": {
     "name": "Español",
@@ -383,7 +388,8 @@ const messages = {
     "shareCopied": "Enlace copiado",
     "errorNotice": "Algo salió mal. Recarga o restablece las preferencias (tus eventos se conservan).",
     "resetSettings": "Restablecer ajustes",
-    "reload": "Recargar"
+    "reload": "Recargar",
+    "offlineInstall": "Sin conexión e instalación"
   },
   "pt": {
     "name": "Português",
@@ -447,7 +453,8 @@ const messages = {
     "shareCopied": "Link copiado",
     "errorNotice": "Algo deu errado. Recarregue ou redefina as preferências (seus eventos são mantidos).",
     "resetSettings": "Redefinir ajustes",
-    "reload": "Recarregar"
+    "reload": "Recarregar",
+    "offlineInstall": "Offline e instalação"
   },
   "fr": {
     "name": "Français",
@@ -511,7 +518,8 @@ const messages = {
     "shareCopied": "Lien copié",
     "errorNotice": "Une erreur est survenue. Rechargez ou réinitialisez les préférences (vos événements sont conservés).",
     "resetSettings": "Réinitialiser",
-    "reload": "Recharger"
+    "reload": "Recharger",
+    "offlineInstall": "Hors ligne et installation"
   },
   "de": {
     "name": "Deutsch",
@@ -575,7 +583,8 @@ const messages = {
     "shareCopied": "Link kopiert",
     "errorNotice": "Etwas ist schiefgelaufen. Lade neu oder setze die Einstellungen zurück (Ereignisse bleiben erhalten).",
     "resetSettings": "Einstellungen zurücksetzen",
-    "reload": "Neu laden"
+    "reload": "Neu laden",
+    "offlineInstall": "Offline & Installation"
   },
   "it": {
     "name": "Italiano",
@@ -639,7 +648,8 @@ const messages = {
     "shareCopied": "Link copiato",
     "errorNotice": "Qualcosa è andato storto. Ricarica o reimposta le preferenze (gli eventi restano salvati).",
     "resetSettings": "Reimposta",
-    "reload": "Ricarica"
+    "reload": "Ricarica",
+    "offlineInstall": "Offline e installazione"
   },
   "ru": {
     "name": "Русский",
@@ -703,7 +713,8 @@ const messages = {
     "shareCopied": "Ссылка скопирована",
     "errorNotice": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки (события сохранятся).",
     "resetSettings": "Сбросить настройки",
-    "reload": "Перезагрузить"
+    "reload": "Перезагрузить",
+    "offlineInstall": "Офлайн и установка"
   },
   "tr": {
     "name": "Türkçe",
@@ -767,7 +778,8 @@ const messages = {
     "shareCopied": "Bağlantı kopyalandı",
     "errorNotice": "Bir sorun oluştu. Yeniden yükleyin veya tercihleri sıfırlayın (etkinlikleriniz korunur).",
     "resetSettings": "Ayarları sıfırla",
-    "reload": "Yeniden yükle"
+    "reload": "Yeniden yükle",
+    "offlineInstall": "Çevrimdışı ve kurulum"
   },
   "ar": {
     "name": "العربية",
@@ -831,7 +843,8 @@ const messages = {
     "shareCopied": "تم نسخ الرابط",
     "errorNotice": "حدث خطأ غير متوقع. أعد التحميل أو أعد ضبط التفضيلات (تبقى أحداثك محفوظة).",
     "resetSettings": "إعادة ضبط الإعدادات",
-    "reload": "إعادة التحميل"
+    "reload": "إعادة التحميل",
+    "offlineInstall": "الاستخدام دون اتصال والتثبيت"
   },
   "hi": {
     "name": "हिन्दी",
@@ -895,7 +908,8 @@ const messages = {
     "shareCopied": "लिंक कॉपी किया गया",
     "errorNotice": "कुछ गलत हो गया। पुनः लोड करें या प्राथमिकताएँ रीसेट करें (आपके इवेंट सुरक्षित रहेंगे)।",
     "resetSettings": "सेटिंग्स रीसेट करें",
-    "reload": "पुनः लोड करें"
+    "reload": "पुनः लोड करें",
+    "offlineInstall": "ऑफ़लाइन उपयोग और इंस्टॉल"
   },
   "bn": {
     "name": "বাংলা",
@@ -959,7 +973,8 @@ const messages = {
     "shareCopied": "লিঙ্ক কপি করা হয়েছে",
     "errorNotice": "কিছু সমস্যা হয়েছে। রিলোড করুন বা পছন্দ রিসেট করুন (আপনার ইভেন্ট সংরক্ষিত থাকবে)।",
     "resetSettings": "সেটিংস রিসেট করুন",
-    "reload": "রিলোড করুন"
+    "reload": "রিলোড করুন",
+    "offlineInstall": "অফলাইন ব্যবহার ও ইনস্টল"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1023,7 +1038,8 @@ const messages = {
     "shareCopied": "Tautan disalin",
     "errorNotice": "Terjadi kesalahan. Muat ulang atau atur ulang preferensi (acara Anda tetap tersimpan).",
     "resetSettings": "Atur ulang pengaturan",
-    "reload": "Muat ulang"
+    "reload": "Muat ulang",
+    "offlineInstall": "Offline & pasang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1087,7 +1103,8 @@ const messages = {
     "shareCopied": "Đã sao chép liên kết",
     "errorNotice": "Đã xảy ra lỗi. Hãy tải lại hoặc đặt lại tùy chọn (sự kiện của bạn vẫn được giữ).",
     "resetSettings": "Đặt lại cài đặt",
-    "reload": "Tải lại"
+    "reload": "Tải lại",
+    "offlineInstall": "Ngoại tuyến & cài đặt"
   },
   "th": {
     "name": "ไทย",
@@ -1151,7 +1168,8 @@ const messages = {
     "shareCopied": "คัดลอกลิงก์แล้ว",
     "errorNotice": "เกิดข้อผิดพลาด กรุณาโหลดใหม่หรือรีเซ็ตการตั้งค่า (กิจกรรมของคุณยังคงอยู่)",
     "resetSettings": "รีเซ็ตการตั้งค่า",
-    "reload": "โหลดใหม่"
+    "reload": "โหลดใหม่",
+    "offlineInstall": "ใช้งานออฟไลน์และติดตั้ง"
   }
 };
 

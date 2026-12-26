@@ -111,16 +111,28 @@ test('R042 plain-text byline and localized new-tab directory link', () => {
   }
 });
 
-test('keyboard shortcuts trigger the download link', () => {
-  let keydown, calls = 0;
+test('keyboard shortcuts trigger download when idle and submit when editor is open', () => {
+  let keydown, downloads = 0, submits = 0, editorOpen = false;
   runInNewContext(read('download.js'), {document:{
     addEventListener(type,fn) { if (type==='keydown') keydown=fn; },
-    getElementById(id) { assert.equal(id,'offline');return {click(){calls++;}}; }
+    getElementById(id) {
+      if (id==='editor') return {open:editorOpen};
+      if (id==='entry') return {requestSubmit(){submits++;}};
+      if (id==='offline') return {click(){downloads++;}};
+      return null;
+    }
   }});
   for (const [ctrlKey,metaKey] of [[false,true],[true,false],[false,false]]) {
     keydown({ctrlKey,metaKey,key:'s',cancelable:true,preventDefault(){}});
   }
-  assert.equal(calls,2);
+  assert.equal(downloads,2);
+  assert.equal(submits,0);
+  editorOpen = true;
+  for (const [ctrlKey,metaKey] of [[false,true],[true,false]]) {
+    keydown({ctrlKey,metaKey,key:'s',cancelable:true,preventDefault(){}});
+  }
+  assert.equal(downloads,2);
+  assert.equal(submits,2);
 });
 
 test('cache and home screen assets are local', () => {
@@ -400,6 +412,8 @@ test('R2 baseline: design tokens, OG meta, reduced motion, error boundary, schem
   }
   assert.match(html, /id="toast"[^>]*class="toast"/);
   assert.match(html, /id="fatal"[^>]*role="alert"[^>]*hidden/);
+  assert.match(html, /id="event"[\s\S]*?id="date"[\s\S]*?id="datePreview"[\s\S]*?id="important"[\s\S]*?id="remove"/);
+  assert.match(html, /<details id="offlineInstall">[\s\S]*?id="offline"[\s\S]*?<\/details>/);
   assert.match(app, /const schemaVersion\s*=\s*1;/);
   assert.match(app, /window\.addEventListener\('error'/);
   assert.match(app, /window\.addEventListener\('unhandledrejection'/);
